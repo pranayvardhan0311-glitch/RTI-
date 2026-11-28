@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nodal Administrator Portal - Government of India</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - National Nodal Authority</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">केंद्रीय नोडल प्रशासनिक पोर्टल</div>
+        <h1>National RTI Nodal Administrator Portal</h1>
+        <p>Department of Personnel &amp; Training (DoPT) Oversight Console</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <a href="department-management.html" class="btn-gov-secondary" style="color:var(--gov-navy);border-color:var(--border-color);">
+        🏢 Manage Departments
+      </a>
+      <a href="reports-analytics.html" class="btn-gov-primary">
+        📊 View Full Analytics
+      </a>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="admin-dashboard.html" class="active">🛡️ Admin Portal</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="department-management.html">🏢 Departments</a></li>
+      <li><a href="reports-analytics.html">📊 Reports &amp; Analytics</a></li>
+      <li><a href="notifications.html">🔔 Notifications</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container">
+
+    <!-- OVERVIEW STATS -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-value" id="adm-total">0</div>
+        <div class="stat-label">Total RTI Inflows</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="adm-pending" style="color:var(--gov-saffron-dark);">0</div>
+        <div class="stat-label">Pending Allocation</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="adm-progress" style="color:#2563EB;">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-box border-green">
+        <div class="stat-value" id="adm-completed" style="color:var(--gov-green);">0</div>
+        <div class="stat-label">Certified Disposals</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="adm-overdue" style="color:var(--prio-high);">0</div>
+        <div class="stat-label">Statutory Overdue</div>
+      </div>
+      <div class="stat-box border-purple">
+        <div class="stat-value" id="adm-escalated" style="color:var(--status-escalated);">0</div>
+        <div class="stat-label">First Appeals (FAA)</div>
+      </div>
+    </div>
+
+    <!-- ESCALATION NOTICE BAR -->
+    <div class="gov-card" style="border-left:4px solid var(--status-escalated);background:#FAF5FF;">
+      <div class="gov-card-header" style="border-bottom:none;margin-bottom:0;padding-bottom:0;">
+        <div class="gov-card-title" style="color:var(--status-escalated);">
+          ⚡ First Appellate Authority (FAA) Escalations &amp; Overdue Review
+        </div>
+        <span id="esc-count-badge" style="background:#7C3AED;color:#FFF;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;">0 Pending</span>
+      </div>
+      <div style="font-size:13px;color:#5B21B6;margin-top:6px;">
+        Applications that have exceeded the statutory 30-day mandate or citizen first appeals lodged under Section 19(1).
+      </div>
+      <div id="escalations-list-container" style="margin-top:14px;">
+        <!-- Injected escalations -->
+      </div>
+    </div>
+
+    <!-- ALL REQUESTS WITH SEARCH & CPIO ASSIGNMENT -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          📋 Master RTI Application Registry
+        </div>
+        <div style="font-size:13px;color:var(--text-muted);" id="adm-registry-count">
+          Showing 0 records
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="filter-bar" style="margin-bottom:14px;border:none;padding:0;">
+        <div class="filter-input">
+          <input type="text" id="adm-search-input" class="form-control" placeholder="Search Request ID, Citizen Name, or Department..." oninput="filterRegistry()">
+        </div>
+        <div style="min-width:160px;">
+          <select id="adm-filter-status" class="form-control" onchange="filterRegistry()">
+            <option value="ALL">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="ASSIGNED">Assigned</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="OVERDUE">Overdue</option>
+            <option value="ESCALATED">Escalated</option>
+          </select>
+        </div>
+        <div style="min-width:160px;">
+          <select id="adm-filter-priority" class="form-control" onchange="filterRegistry()">
+            <option value="ALL">All Priorities</option>
+            <option value="HIGH">High Priority</option>
+            <option value="MEDIUM">Medium Priority</option>
+            <option value="LOW">Low Priority</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>RTI ID</th>
+              <th>Applicant</th>
+              <th>Ministry</th>
+              <th>Subject</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Deadline</th>
+              <th>Assigned Officer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adm-requests-tbody">
+            <tr>
+              <td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">
+                Loading national registry...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ASSIGN OFFICER -->
+  <div id="modal-assign-officer" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Designate CPIO Officer to RTI</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-assign-officer')">&times;</button>
+      </div>
+      <form onsubmit="handleAssignOfficerSubmit(event)">
+        <div class="modal-body">
+          <p id="assign-modal-sub" style="font-size:13px;color:var(--text-muted);margin-bottom:14px;"></p>
+          <div class="form-group">
+            <label class="form-label" for="assign-officer-select">Choose Central Public Information Officer <span class="required">*</span></label>
+            <select id="assign-officer-select" class="form-control" required>
+              <option value="">-- Loading Officers... --</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-assign-officer')">Cancel</button>
+          <button type="submit" class="btn-gov-primary">Designate Officer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let allRequests = [];
+    let escalations = [];
+    let selectedReqIdForAssign = null;
+    let currentUser = null;
+    let officersList = [];
+
+    async function loadAdminDashboard() {
+      currentUser = Auth.requireAuth(['ADMIN']);
+      if (!currentUser) return;
+
+      try {
+        const stats = await API.getDashboardStats();
+        document.getElementById('adm-total').textContent = stats.totalRequests || 0;
+        document.getElementById('adm-pending').textContent = stats.pendingRequests || 0;
+        document.getElementById('adm-progress').textContent = stats.inProgressRequests || 0;
+        document.getElementById('adm-completed').textContent = stats.completedRequests || 0;
+        document.getElementById('adm-overdue').textContent = stats.overdueRequests || 0;
+        document.getElementById('adm-escalated').textContent = stats.escalatedRequests || 0;
+
+        // Load Officers for assignment dropdown
+        officersList = await API.getUsers('OFFICER');
+        const sel = document.getElementById('assign-officer-select');
+        sel.innerHTML = '<option value="">-- Select CPIO Officer --</option>';
+        officersList.forEach(o => {
+          const opt = document.createElement('option');
+          opt.value = o.id;
+          opt.textContent = `${o.fullName} (${o.designation || 'Officer'} - ${o.employeeId || o.email})`;
+          sel.appendChild(opt);
+        });
+        // Also add admin as option
+        const adminOpt = document.createElement('option');
+        adminOpt.value = currentUser.id;
+        adminOpt.textContent = `${currentUser.fullName} (Central Nodal Admin - Self-Assignment)`;
+        sel.appendChild(adminOpt);
+
+        // Load Escalations
+        escalations = await API.getEscalations();
+        renderEscalations(escalations);
+
+        // Load all requests
+        allRequests = await API.getRequests();
+        renderRegistryTable(allRequests);
+      } catch (err) {
+        console.error('Error loading admin data:', err);
+      }
+    }
+
+    function renderEscalations(list) {
+      const container = document.getElementById('escalations-list-container');
+      const badge = document.getElementById('esc-count-badge');
+      badge.textContent = `${list.filter(e => e.status !== 'RESOLVED').length} Pending FAA Action`;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No active statutory escalations logged.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(e => `
+        <div style="background:#FFF;border:1px solid #DDD6FE;border-radius:6px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#5B21B6;">
+              ${e.requestRegistrationId || 'RTI Case'} — ${e.escalationLevel}
+            </div>
+            <div style="font-size:12.5px;color:#374151;margin-top:2px;">
+              <b>Grounds:</b> ${e.reason}
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+              Escalated at: ${App.formatDateTime(e.escalatedAt)} | Status: <b>${e.status}</b>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            ${e.status !== 'RESOLVED' ? `
+              <button onclick="resolveEscalationPrompt('${e.id}')" class="gov-font-btn" style="background:#7C3AED;border-color:#7C3AED;">
+                Resolve Appeal Order
+              </button>
+            ` : '<span style="color:#059669;font-weight:700;font-size:12px;">✓ RESOLVED</span>'}
+            <a href="request-details.html?id=${e.requestId}" class="gov-font-btn" style="text-decoration:none;">View Dossier</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function resolveEscalationPrompt(escId) {
+      const remarks = prompt('Enter First Appellate Authority (FAA) Resolution Order:');
+      if (!remarks) return;
+      try {
+        await API.resolveEscalation(escId, remarks, currentUser.id);
+        alert('First Appellate Authority order recorded.');
+        loadAdminDashboard();
+      } catch (err) {
+        alert(err.message || 'Error resolving escalation.');
+      }
+    }
+
+    function renderRegistryTable(list) {
+      const tbody = document.getElementById('adm-requests-tbody');
+      document.getElementById('adm-registry-count').textContent = `Showing ${list.length} record(s)`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:24px;">No matching records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>
+            <a href="request-details.html?id=${r.id}" style="color:var(--gov-navy);font-weight:700;text-decoration:none;">
+              ${r.requestId}
+            </a>
+          </td>
+          <td>${r.applicantName || 'Citizen Applicant'}</td>
+          <td><b>${r.departmentName || 'Central Ministry'}</b></td>
+          <td>
+            <div style="max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${r.subject}">
+              ${r.subject}
+            </div>
+          </td>
+          <td>${App.getPriorityBadge(r.priority, r.isLifeOrLiberty)}</td>
+          <td>${App.getStatusBadge(r.status)}</td>
+          <td>${App.getDeadlineBadge(r.remainingDays, r.status)}</td>
+          <td>
+            ${r.assignedOfficerName ? `<span>${r.assignedOfficerName}</span>` : '<span style="color:#DC2626;font-weight:700;">Unassigned</span>'}
+          </td>
+          <td>
+            <div style="display:flex;gap:4px;">
+              <button onclick="openAssignModal('${r.id}', '${r.requestId}')" class="gov-font-btn" style="background:#0B3B60;border-color:#0B3B60;">
+                Assign
+              </button>
+              <a href="request-details.html?id=${r.id}" class="gov-font-btn" style="text-decoration:none;">
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filterRegistry() {
+      const q = document.getElementById('adm-search-input').value.toLowerCase().trim();
+      const status = document.getElementById('adm-filter-status').value;
+      const priority = document.getElementById('adm-filter-priority').value;
+
+      let filtered = allRequests;
+      if (status !== 'ALL') filtered = filtered.filter(r => r.status === status);
+      if (priority !== 'ALL') filtered = filtered.filter(r => r.priority === priority);
+      if (q) {
+        filtered = filtered.filter(r =>
+          r.requestId.toLowerCase().includes(q) ||
+          r.subject.toLowerCase().includes(q) ||
+          (r.applicantName && r.applicantName.toLowerCase().includes(q)) ||
+          (r.departmentName && r.departmentName.toLowerCase().includes(q))
+        );
+      }
+      renderRegistryTable(filtered);
+    }
+
+    function openAssignModal(id, regId) {
+      selectedReqIdForAssign = id;
+      document.getElementById('assign-modal-sub').textContent = `Assigning Public Information Officer for application: ${regId}`;
+      App.showModal('modal-assign-officer');
+    }
+
+    async function handleAssignOfficerSubmit(e) {
+      e.preventDefault();
+      const officerId = document.getElementById('assign-officer-select').value;
+      try {
+        await API.assignOfficer(selectedReqIdForAssign, officerId, currentUser.id);
+        App.hideModal('modal-assign-officer');
+        alert('CPIO successfully designated and notified.');
+        loadAdminDashboard();
+      } catch (err) {
+        alert(err.message || 'Error designating officer.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAdminDashboard);
+  </script>
+</body>
+</html>

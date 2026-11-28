@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit New RTI Request - Government of India</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div>
+      <a href="index.html">← Portal Home</a>
+      <span>Form 1: Electronic Filing of RTI Application under Section 6(1)</span>
+    </div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार ऑनलाइन आवेदन</div>
+        <h1>Online RTI Application Form</h1>
+        <p>National Portal for Central Ministries &amp; Public Authorities</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <img src="assets/rti-logo.svg" alt="RTI Logo" class="gov-rti-logo">
+    </div>
+  </header>
+
+  <!-- NAVBAR -->
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="submit-request.html" class="active">📝 Submit RTI</a></li>
+      <li><a href="track-request.html">🔍 Track Request</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container" style="max-width:960px;">
+
+    <!-- PROVISO NOTICE -->
+    <div style="background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #D97706;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;color:#92400E;">
+      <b>Statutory Guideline:</b> Under Section 6(1) of the RTI Act 2005, a citizen who desires to obtain any information shall make a request in writing or through electronic means in English or Hindi accompanying prescribed fee.
+    </div>
+
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          <span>Application Details</span>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">* All fields with red asterisks are mandatory</span>
+      </div>
+
+      <div id="submit-alert" style="display:none;padding:12px;border-radius:4px;font-size:13.5px;margin-bottom:16px;"></div>
+
+      <!-- AUTH STATUS BANNER -->
+      <div id="auth-status-banner" style="display:none;background:#EFF6FF;border:1px solid #93C5FD;border-left:4px solid #2563EB;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;color:#1E40AF;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <b>Citizen Authentication Required:</b> You are currently not signed in. To register an RTI under your own name and track replies, please sign in or create your citizen password.
+          </div>
+          <div style="display:flex;gap:8px;">
+            <a href="login.html" class="btn-gov-secondary" style="font-size:12px;padding:6px 12px;background:#FFF;">Sign In</a>
+            <a href="register.html" class="btn-gov-primary" style="font-size:12px;padding:6px 12px;">Register &amp; Create Password</a>
+          </div>
+        </div>
+      </div>
+
+      <form id="rti-submit-form" onsubmit="handleSubmitRti(event)">
+
+        <!-- APPLICANT PROFILE SUMMARY -->
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px;margin-bottom:20px;">
+          <div style="font-size:13.5px;font-weight:700;color:var(--gov-navy);margin-bottom:8px;">
+            👤 Applicant Verification Profile
+          </div>
+          <div class="form-grid-3" style="font-size:13px;">
+            <div><b>Name:</b> <span id="disp-applicant-name">Loading...</span></div>
+            <div><b>Email:</b> <span id="disp-applicant-email">Loading...</span></div>
+            <div><b>Mobile:</b> <span id="disp-applicant-phone">Loading...</span></div>
+          </div>
+          <div id="disp-bpl-badge" style="margin-top:8px;font-size:12px;"></div>
+        </div>
+
+        <!-- SUBJECT -->
+        <div class="form-group">
+          <label class="form-label" for="rti-subject">
+            RTI Subject / Specific Subject Matter <span class="required">*</span>
+          </label>
+          <input type="text" id="rti-subject" class="form-control" placeholder="e.g. Safety audit and ultrasonic track flaw detection reports on Northern Railway section" required>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="form-group">
+          <label class="form-label" for="rti-desc">
+            Text of RTI Application / Information Sought <span class="required">*</span>
+          </label>
+          <textarea id="rti-desc" class="form-control" rows="5" placeholder="Specify precisely the certified copies, notifications, file notings, or documents you require. Avoid vague or speculative queries." required></textarea>
+        </div>
+
+        <!-- AI GEMINI ASSISTANT TRIGGER BUTTON -->
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+          <button type="button" onclick="triggerAiClassification()" class="btn-gov-secondary" style="background:#0B3B60;color:#FFF;border:none;font-size:13px;padding:8px 16px;">
+            <span id="ai-btn-text">🤖 Suggest Ministry &amp; Category with Gemini AI</span>
+          </button>
+        </div>
+
+        <!-- AI RECOMMENDATION DISPLAY BOX -->
+        <div id="ai-box" class="ai-recommendation-box">
+          <div class="ai-box-header">
+            <div class="ai-title">
+              <span>✨ Gemini AI Public Authority Recommendation</span>
+              <span id="ai-source-tag" style="font-size:10px;background:#166534;color:#FFF;padding:2px 6px;border-radius:3px;">AI ACTIVE</span>
+            </div>
+            <button type="button" onclick="applyAiSuggestion()" class="gov-font-btn" style="background:#166534;border:none;padding:4px 10px;">
+              Apply Recommendation ✓
+            </button>
+          </div>
+          <div class="form-grid-2" style="font-size:13px;margin-bottom:8px;">
+            <div><b>Recommended Ministry:</b> <span id="ai-dept-name" style="color:#0B3B60;font-weight:700;">—</span></div>
+            <div><b>Suggested Category:</b> <span id="ai-category-name" style="color:#0B3B60;font-weight:700;">—</span></div>
+          </div>
+          <div style="font-size:12.5px;color:#374151;margin-bottom:6px;">
+            <b>Public Authority Rationale:</b> <span id="ai-rationale">—</span>
+          </div>
+          <div style="font-size:12.5px;color:#166534;background:#DCFCE7;padding:8px;border-radius:4px;">
+            <b>💡 RTI Drafting Advice:</b> <span id="ai-tips">—</span>
+          </div>
+        </div>
+
+        <!-- PUBLIC AUTHORITY (DEPARTMENT) SELECTOR -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="rti-department">
+              Select Public Authority / Ministry / Department <span class="required">*</span>
+            </label>
+            <select id="rti-department" class="form-control" required>
+              <option value="">-- Choose Central Public Authority --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="rti-category">Category / Domain Classification</label>
+            <input type="text" id="rti-category" class="form-control" value="General Information">
+          </div>
+        </div>
+
+        <!-- PRIORITY & LIFE/LIBERTY SECTION 7(1) -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="rti-priority">Application Priority</label>
+            <select id="rti-priority" class="form-control">
+              <option value="MEDIUM" selected>Medium Priority (Standard queue)</option>
+              <option value="HIGH">High Priority (Urgent public interest)</option>
+              <option value="LOW">Low Priority (Routine inquiry)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Life or Liberty Urgency (Section 7(1))</label>
+            <div style="padding-top:8px;">
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:#991B1B;font-weight:700;">
+                <input type="checkbox" id="rti-life-liberty" onchange="toggleLifeLiberty()">
+                Does this application concern the Life or Liberty of a person? (Mandatory 48-Hour Disposal)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUPPORTING DOCUMENT / PROOF ATTACHMENT FROM DEVICE -->
+        <div class="form-group" style="background:#F8FAFC;border:1.5px dashed #94A3B8;padding:16px;border-radius:6px;margin-bottom:20px;">
+          <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>📎 Supporting Document / Proof from Device (Optional)</span>
+            <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">PDF, JPG, PNG, DOCX up to 10MB</span>
+          </label>
+
+          <!-- Hidden native file input -->
+          <input type="file" id="rti-doc-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt" onchange="handleProofFileSelected(event)" style="display:none;">
+
+          <!-- Upload Dropzone / Button -->
+          <div id="upload-dropzone" onclick="document.getElementById('rti-doc-file').click()"
+               style="border:1px dashed #CBD5E1;background:#FFFFFF;border-radius:6px;padding:20px;text-align:center;cursor:pointer;transition:all 0.2s;">
+            <div style="font-size:32px;margin-bottom:6px;">📤</div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--gov-navy);">
+              Click to Browse &amp; Upload Proof from your Device
+            </div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">
+              Attach certified identity proof, BPL card scan, previous representation, or evidence
+            </div>
+          </div>
+
+          <!-- Selected File Preview Card -->
+          <div id="file-preview-card" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:6px;padding:12px;margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:24px;">📄</span>
+                <div>
+                  <div id="preview-file-name" style="font-weight:700;font-size:13px;color:#1E40AF;">filename.pdf</div>
+                  <div id="preview-file-size" style="font-size:11.5px;color:#3B82F6;">0 KB</div>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="background:#DCFCE7;color:#166534;font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px;">✓ READY TO UPLOAD</span>
+                <button type="button" onclick="clearSelectedProofFile(event)" class="gov-font-btn" style="background:#EF4444;border-color:#EF4444;padding:3px 8px;font-size:11px;">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Remarks -->
+          <div style="margin-top:12px;">
+            <label class="form-label" for="rti-doc-remarks" style="font-size:12px;">Proof / Document Remarks (Optional)</label>
+            <input type="text" id="rti-doc-remarks" class="form-control" placeholder="e.g. Scanned copy of BPL ration card / Prior representation letter dated 15 Jan 2026">
+          </div>
+        </div>
+
+        <!-- STATUTORY FEE & DECLARATION -->
+        <div style="background:#EFF6FF;border:1px solid #BFDBFE;padding:16px;border-radius:6px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:14px;font-weight:700;color:#1E40AF;">Statutory RTI Application Fee:</span>
+            <span id="fee-display" style="font-size:18px;font-weight:800;color:#1E40AF;">₹10.00</span>
+          </div>
+          <div id="fee-note" style="font-size:12px;color:#3B82F6;">
+            Payment mode: SBI e-Pay / Internet Banking / UPI / BPL Exemption
+          </div>
+
+          <div style="margin-top:14px;padding-top:10px;border-top:1px solid #DBEAFE;">
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:#1E3A8A;cursor:pointer;">
+              <input type="checkbox" id="rti-declaration" required>
+              <span>I hereby declare that I am a citizen of India and the information sought falls strictly under the provisions of the Right to Information Act, 2005. The statements made above are true to the best of my knowledge.</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SUBMIT BUTTON -->
+        <button type="submit" id="btn-submit-rti" class="btn-gov-primary" style="width:100%;justify-content:center;padding:14px;font-size:15px;">
+          <span>🚀 Formally File RTI Application &amp; Generate Registration ID</span>
+        </button>
+
+      </form>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentUser = null;
+    let departmentsList = [];
+    let latestAiSuggestion = null;
+    let selectedProofFile = null;
+
+    function handleProofFileSelected(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size exceeds 10MB statutory limit. Please select a smaller document.');
+        e.target.value = '';
+        return;
+      }
+
+      selectedProofFile = file;
+      document.getElementById('preview-file-name').textContent = file.name;
+      const sizeKb = (file.size / 1024).toFixed(1);
+      const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : `${sizeKb} KB`;
+      document.getElementById('preview-file-size').textContent = `${sizeStr} • ${file.type || 'Document'}`;
+      document.getElementById('file-preview-card').style.display = 'block';
+    }
+
+    function clearSelectedProofFile(e) {
+      if (e) e.stopPropagation();
+      selectedProofFile = null;
+      document.getElementById('rti-doc-file').value = '';
+      document.getElementById('file-preview-card').style.display = 'none';
+    }
+
+    async function initSubmitPage() {
+      currentUser = Auth.getUser();
+      const banner = document.getElementById('auth-status-banner');
+      const bplBadge = document.getElementById('disp-bpl-badge');
+      const feeDisp = document.getElementById('fee-display');
+      const feeNote = document.getElementById('fee-note');
+
+      if (!currentUser) {
+        if (banner) banner.style.display = 'block';
+        document.getElementById('disp-applicant-name').innerHTML = '<span style="color:#DC2626;font-weight:700;">Not Signed In</span> (Please <a href="login.html" style="color:#1E40AF;font-weight:700;">Sign In</a> or <a href="register.html" style="color:#1E40AF;font-weight:700;">Register Account</a>)';
+        document.getElementById('disp-applicant-email').textContent = '—';
+        document.getElementById('disp-applicant-phone').textContent = '—';
+        bplBadge.innerHTML = `<span style="background:#FEE2E2;color:#991B1B;padding:2px 8px;border-radius:4px;">Registration Required for Application Tracking</span>`;
+      } else {
+        if (banner) banner.style.display = 'none';
+        document.getElementById('disp-applicant-name').textContent = currentUser.fullName;
+        document.getElementById('disp-applicant-email').textContent = currentUser.email;
+        document.getElementById('disp-applicant-phone').textContent = currentUser.phone || '—';
+
+        if (currentUser.isBpl) {
+          bplBadge.innerHTML = `<span style="background:#DCFCE7;color:#166534;padding:2px 8px;border-radius:4px;font-weight:700;">✓ BPL Cardholder Verified: Fee Exempted (₹0.00)</span>`;
+          feeDisp.textContent = '₹0.00 (Exempted)';
+          feeNote.textContent = `BPL Exemption applied under Rule 5 of RTI Rules 2012. Card: ${currentUser.bplCardNo || 'BPL-VERIFIED'}`;
+        } else {
+          bplBadge.innerHTML = `<span style="background:#E0E7FF;color:#3730A3;padding:2px 8px;border-radius:4px;">Standard Citizen Category</span>`;
+        }
+      }
+
+      // Load departments
+      departmentsList = await API.getDepartments();
+      const sel = document.getElementById('rti-department');
+      sel.innerHTML = '<option value="">-- Choose Central Public Authority --</option>';
+      departmentsList.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.setAttribute('data-code', d.code);
+        opt.textContent = `${d.name} (${d.code})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function toggleLifeLiberty() {
+      const isLife = document.getElementById('rti-life-liberty').checked;
+      const prioSel = document.getElementById('rti-priority');
+      if (isLife) {
+        prioSel.value = 'HIGH';
+        alert('Notice: Life or Liberty claims require immediate disposal within 48 hours under Section 7(1). Priority is automatically set to HIGH.');
+      }
+    }
+
+    async function triggerAiClassification() {
+      const subject = document.getElementById('rti-subject').value.trim();
+      const desc = document.getElementById('rti-desc').value.trim();
+
+      if (!subject && !desc) {
+        alert('Please enter at least a Subject or Description to analyze with Gemini AI.');
+        document.getElementById('rti-subject').focus();
+        return;
+      }
+
+      const btnText = document.getElementById('ai-btn-text');
+      btnText.textContent = '⏳ Gemini AI Analyzing Legal Context...';
+
+      try {
+        const suggestion = await API.classifyWithAI(subject, desc);
+        latestAiSuggestion = suggestion;
+
+        document.getElementById('ai-dept-name').textContent = suggestion.suggestedDepartmentName;
+        document.getElementById('ai-category-name').textContent = suggestion.suggestedCategory;
+        document.getElementById('ai-rationale').textContent = suggestion.rationale;
+        document.getElementById('ai-tips').textContent = suggestion.draftingTips;
+        document.getElementById('ai-source-tag').textContent = suggestion.source || 'AI ACTIVE';
+
+        document.getElementById('ai-box').classList.add('active');
+        btnText.textContent = '✓ AI Analysis Complete - Apply Below';
+      } catch (err) {
+        console.error('AI Error:', err);
+        btnText.textContent = '🤖 Suggest Ministry & Category with Gemini AI';
+        alert('AI analysis encountered a temporary issue. Please select your Ministry manually.');
+      }
+    }
+
+    function applyAiSuggestion() {
+      if (!latestAiSuggestion) return;
+
+      // Match department in dropdown
+      const sel = document.getElementById('rti-department');
+      for (let i = 0; i < sel.options.length; i++) {
+        if (sel.options[i].getAttribute('data-code') === latestAiSuggestion.suggestedDepartmentCode) {
+          sel.selectedIndex = i;
+          break;
+        }
+      }
+
+      // Set category & priority
+      document.getElementById('rti-category').value = latestAiSuggestion.suggestedCategory;
+      if (latestAiSuggestion.suggestedPriority) {
+        document.getElementById('rti-priority').value = latestAiSuggestion.suggestedPriority;
+      }
+      if (latestAiSuggestion.isLifeOrLiberty) {
+        document.getElementById('rti-life-liberty').checked = true;
+      }
+
+      alert(`Applied Recommendation: Assigned to "${latestAiSuggestion.suggestedDepartmentName}"`);
+    }
+
+    async function handleSubmitRti(e) {
+      e.preventDefault();
+      const alertBox = document.getElementById('submit-alert');
+      alertBox.style.display = 'none';
+
+      if (!currentUser) {
+        alertBox.style.background = '#FEE2E2';
+        alertBox.style.border = '1px solid #FCA5A5';
+        alertBox.style.color = '#991B1B';
+        alertBox.innerHTML = '<b>Sign-In Required:</b> You must create an account and sign in to submit an official RTI application. <a href="register.html" style="color:#1E40AF;font-weight:700;">Click here to register & create your password</a> or <a href="login.html" style="color:#1E40AF;font-weight:700;">Sign In</a>.';
+        alertBox.style.display = 'block';
+        alertBox.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+
+      const subject = document.getElementById('rti-subject').value.trim();
+      const description = document.getElementById('rti-desc').value.trim();
+      const departmentId = document.getElementById('rti-department').value;
+      const category = document.getElementById('rti-category').value.trim();
+      const priority = document.getElementById('rti-priority').value;
+      const isLifeOrLiberty = document.getElementById('rti-life-liberty').checked;
+      const docRemarks = (document.getElementById('rti-doc-remarks')?.value || '').trim();
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Registering RTI & Uploading Proof...';
+      }
+
+      const payload = {
+        applicantId: currentUser.id,
+        departmentId: departmentId,
+        subject: subject,
+        description: description,
+        category: category,
+        priority: priority,
+        isLifeOrLiberty: isLifeOrLiberty,
+        feeAmount: currentUser.isBpl ? 0.0 : 10.0,
+        feePaymentRef: currentUser.isBpl ? 'BPL_EXEMPTION_VERIFIED' : `SBI-EPAY-${Math.floor(10000000 + Math.random() * 90000000)}`
+      };
+
+      try {
+        const savedReq = await API.submitRequest(payload);
+
+        // Upload proof document directly from device if selected
+        if (selectedProofFile) {
+          try {
+            const uploadRes = await API.uploadFile(selectedProofFile);
+            await API.uploadDocument({
+              requestId: savedReq.id,
+              uploadedBy: currentUser.id,
+              fileName: uploadRes.fileName,
+              fileUrl: uploadRes.url,
+              fileType: uploadRes.fileType,
+              fileSizeBytes: uploadRes.fileSizeBytes,
+              documentType: 'SUPPORTING_DOC',
+              remarks: docRemarks || 'Citizen uploaded supporting proof from device'
+            });
+          } catch (uploadErr) {
+            console.error('File upload error:', uploadErr);
+          }
+        }
+
+        alertBox.style.background = '#DCFCE7';
+        alertBox.style.border = '1px solid #86EFAC';
+        alertBox.style.color = '#166534';
+        alertBox.innerHTML = `<b>Application Registered Successfully!</b><br>Your RTI Registration ID is: <b>${savedReq.requestId}</b>${selectedProofFile ? ' with attached proof' : ''}. Redirecting to tracking view...`;
+        alertBox.style.display = 'block';
+
+        setTimeout(() => {
+          window.location.href = `request-details.html?id=${savedReq.id}`;
+        }, 1200);
+      } catch (err) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit RTI Application (Section 6(1))';
+        }
+        alertBox.style.background = '#FEE2E2';
+        alertBox.style.border = '1px solid #FCA5A5';
+        alertBox.style.color = '#991B1B';
+        alertBox.textContent = err.message || 'Error submitting RTI application.';
+        alertBox.style.display = 'block';
+      }
+        alertBox.textContent = err.message || 'Error submitting RTI application.';
+        alertBox.style.display = 'block';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initSubmitPage);
+  </script>
+</body>
+</html>

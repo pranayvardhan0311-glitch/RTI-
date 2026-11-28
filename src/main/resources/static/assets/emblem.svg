@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="100%" height="100%">
+  <!-- Lion Capital of Ashoka (State Emblem of India) -->
+  <g fill="#9A7B38" stroke="#7A6025" stroke-width="1.5">
+    <!-- Center Lion Face & Mane -->
+    <path d="M100 20 C90 20 80 28 78 40 C75 52 82 62 82 72 C82 82 88 90 100 92 C112 90 118 82 118 72 C118 62 125 52 122 40 C120 28 110 20 100 20 Z" fill="#B38F3F" />
+    <circle cx="92" cy="50" r="3" fill="#3A2C10" />
+    <circle cx="108" cy="50" r="3" fill="#3A2C10" />
+    <path d="M96 58 L104 58 L100 64 Z" fill="#3A2C10" />
+    <path d="M92 68 Q100 74 108 68" stroke="#3A2C10" stroke-width="2" fill="none" />
+
+    <!-- Left Lion Head -->
+    <path d="M65 35 C58 35 50 42 48 52 C45 62 52 70 54 80 C56 88 64 94 74 95 C70 85 70 70 70 60 C70 48 68 38 65 35 Z" fill="#A07E34" />
+    <circle cx="58" cy="56" r="2.5" fill="#3A2C10" />
+    <path d="M54 68 Q60 72 66 68" stroke="#3A2C10" stroke-width="1.5" fill="none" />
+
+    <!-- Right Lion Head -->
+    <path d="M135 35 C142 35 150 42 152 52 C155 62 148 70 146 80 C144 88 136 94 126 95 C130 85 130 70 130 60 C130 48 132 38 135 35 Z" fill="#A07E34" />
+    <circle cx="142" cy="56" r="2.5" fill="#3A2C10" />
+    <path d="M134 68 Q140 72 146 68" stroke="#3A2C10" stroke-width="1.5" fill="none" />
+
+    <!-- Lion Bodies / Pedestal Base -->
+    <path d="M72 95 L128 95 L122 135 L78 135 Z" fill="#B38F3F" />
+    <path d="M52 100 L74 95 L78 135 L56 130 Z" fill="#9A7B38" />
+    <path d="M148 100 L126 95 L122 135 L144 130 Z" fill="#9A7B38" />
+
+    <!-- Abacus / Circular Drum with Ashoka Chakra, Bull, Horse -->
+    <rect x="40" y="136" width="120" height="26" rx="4" fill="#C29F4C" stroke="#7A6025" stroke-width="2" />
+    
+    <!-- Central Ashoka Chakra on Abacus -->
+    <circle cx="100" cy="149" r="10" fill="#FFFFFF" stroke="#000080" stroke-width="1.5" />
+    <!-- Chakra Spokes -->
+    <line x1="100" y1="139" x2="100" y2="159" stroke="#000080" stroke-width="1" />
+    <line x1="90" y1="149" x2="110" y2="149" stroke="#000080" stroke-width="1" />
+    <line x1="93" y1="142" x2="107" y2="156" stroke="#000080" stroke-width="0.8" />
+    <line x1="107" y1="142" x2="93" y2="156" stroke="#000080" stroke-width="0.8" />
+    <circle cx="100" cy="149" r="2" fill="#000080" />
+
+    <!-- Galloping Horse (Left) -->
+    <path d="M55 146 Q60 142 66 148 Q64 154 58 153 Z" fill="#6A501C" />
+    
+    <!-- Bull (Right) -->
+    <path d="M136 153 Q142 145 146 152 Q140 156 136 153 Z" fill="#6A501C" />
+
+    <!-- Bell-shaped Inverted Lotus Base -->
+    <path d="M45 163 C55 178 75 188 100 188 C125 188 145 178 155 163 L150 162 C140 174 122 182 100 182 C78 182 60 174 50 162 Z" fill="#B38F3F" />
+    <path d="M70 164 Q100 185 130 164" stroke="#7A6025" stroke-width="2" fill="none" />
+
+    <!-- Pedestal Plinth -->
+    <rect x="35" y="189" width="130" height="10" rx="2" fill="#9A7B38" />
+    <rect x="25" y="200" width="150" height="14" rx="3" fill="#846624" />
+  </g>
+
+  <!-- National Motto: "सत्यमेव जयते" (Truth Alone Triumphs) in Devanagari script -->
+  <text x="100" y="235" font-family="'Mukta', 'Nirmala UI', 'Mangal', 'Segoe UI', serif" font-size="20" font-weight="900" fill="#2E230C" text-anchor="middle" letter-spacing="2">
+    सत्यमेव जयते
+  </text>
+  <text x="100" y="252" font-family="'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" fill="#665020" text-anchor="middle" letter-spacing="1.5">
+    GOVERNMENT OF INDIA
+  </text>
+</svg>

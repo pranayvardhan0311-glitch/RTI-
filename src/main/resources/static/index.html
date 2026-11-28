@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RTI Online Portal - Government of India</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+
+  <!-- TRICOLOR STRIP -->
+  <div class="gov-tricolor-strip"></div>
+
+  <!-- TOP ACCESSIBILITY BAR -->
+  <div class="gov-top-bar">
+    <div>
+      <a href="#main-content">Skip to Main Content</a>
+      <a href="reports-analytics.html">Screen Reader Access</a>
+      <span>Language: <b>English / हिन्दी</b></span>
+    </div>
+    <div class="gov-access-controls">
+      <span>Text Size:</span>
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <!-- MAIN HEADER -->
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="State Emblem of India" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">भारत सरकार | Government of India</div>
+        <h1>सूचना का अधिकार ऑनलाइन पोर्टल</h1>
+        <p>Right to Information Online Portal — Department of Personnel &amp; Training (DoPT)</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <img src="assets/rti-logo.svg" alt="RTI Logo" class="gov-rti-logo">
+      <img src="assets/digital-india.svg" alt="Digital India" class="gov-digital-india">
+    </div>
+  </header>
+
+  <!-- NAVIGATION BAR -->
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html" class="active">🏛️ Home</a></li>
+      <li><a href="submit-request.html">📝 Submit RTI</a></li>
+      <li><a href="track-request.html">🔍 Track Request</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+      <li><a href="department-management.html">🏢 Departments</a></li>
+      <li><a href="reports-analytics.html">📊 Reports &amp; Analytics</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container">
+      <!-- Injected by auth.js -->
+    </div>
+  </nav>
+
+  <!-- NOTICE TICKER -->
+  <div class="gov-ticker-bar">
+    <span class="ticker-label">Official Notice</span>
+    <div class="ticker-marquee">
+      Statutory timeline: Standard disposal is 30 calendar days under Section 7(1). Life or Liberty requests are prioritized for 48-hour compliance. Java PriorityQueue algorithm actively schedules incoming petitions.
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="gov-container" id="main-content">
+
+    <!-- HERO SECTION -->
+    <div class="gov-hero-grid">
+      <div class="hero-main-card">
+        <span style="background:var(--gov-saffron);color:#07253D;font-size:11px;font-weight:800;padding:3px 8px;border-radius:3px;text-transform:uppercase;">
+          Right to Information Act, 2005
+        </span>
+        <h2 style="margin-top:10px;">Empowering Citizens with Transparency &amp; Accountability</h2>
+        <p class="subtitle">
+          Submit electronic RTI applications to any Central Public Authority across Ministries and Departments of the Government of India. Track progress dynamically, inspect queue priority, and receive certified information directly online.
+        </p>
+        <div class="hero-actions">
+          <a href="submit-request.html" class="btn-gov-primary">
+            <span>✍️ Submit New RTI Request</span>
+          </a>
+          <a href="track-request.html" class="btn-gov-secondary">
+            <span>🔎 Track RTI Status</span>
+          </a>
+          <a href="officer-dashboard.html" class="btn-gov-secondary">
+            <span>⚖️ Public Authority Desk</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- QUICK TRACK BOX -->
+      <div class="hero-track-box">
+        <h3>🔍 Quick Status Check</h3>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px;">
+          Enter your unique Registration Number (e.g. <code>RTI/2026/00101</code>) to view real-time processing status.
+        </p>
+        <form onsubmit="handleQuickTrack(event)">
+          <div class="form-group">
+            <label class="form-label" for="quick-req-id">RTI Request ID</label>
+            <input type="text" id="quick-req-id" class="form-control" placeholder="RTI/2026/00101" required>
+          </div>
+          <button type="submit" class="btn-gov-primary" style="width:100%;justify-content:center;">
+            Search Status
+          </button>
+        </form>
+        <div style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--border-color);font-size:12px;color:var(--text-muted);">
+          <span>Demo IDs: </span>
+          <a href="javascript:void(0)" onclick="quickFill('RTI/2026/00101')">RTI/2026/00101</a>,
+          <a href="javascript:void(0)" onclick="quickFill('RTI/2026/00103')">RTI/2026/00103</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE PORTAL STATS STRIP -->
+    <div class="stats-strip" id="stats-container">
+      <div class="stat-box">
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-label">Total RTI Filed</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="stat-pending" style="color:var(--gov-saffron-dark);">—</div>
+        <div class="stat-label">Pending Review</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="stat-progress" style="color:#2563EB;">—</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-box border-green">
+        <div class="stat-value" id="stat-completed" style="color:var(--gov-green);">—</div>
+        <div class="stat-label">Disposed / Completed</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="stat-overdue" style="color:var(--prio-high);">—</div>
+        <div class="stat-label">Overdue Flagged</div>
+      </div>
+      <div class="stat-box border-purple">
+        <div class="stat-value" id="stat-escalated" style="color:var(--status-escalated);">—</div>
+        <div class="stat-label">First Appeals (FAA)</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="stat-high-prio" style="color:#DC2626;">—</div>
+        <div class="stat-label">Urgent / High Priority</div>
+      </div>
+    </div>
+
+    <!-- JAVA PRIORITY QUEUE HIGHLIGHT BANNER -->
+    <div class="queue-highlight-box">
+      <div>
+        <div class="queue-highlight-title">
+          <span>⚡ Java PriorityQueue Active Dispatch Engine</span>
+          <span class="queue-badge-chip" id="queue-count-chip">5 Active in Queue</span>
+        </div>
+        <p style="font-size:13px;color:#1E3A8A;margin-top:4px;">
+          Next In Line for CPIO Action: <b id="queue-next-in-line" style="color:#0B3B60;">RTI/2026/00103</b>
+          <span id="queue-next-subject" style="color:#4B5563;margin-left:6px;font-style:italic;"></span>
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <a href="officer-dashboard.html" class="btn-gov-primary" style="font-size:12.5px;padding:6px 14px;">
+          View Live PriorityQueue
+        </a>
+      </div>
+    </div>
+
+    <!-- RECENT REQUESTS TABLE -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          📋 Recent Central Government RTI Applications
+        </div>
+        <a href="reports-analytics.html" style="font-size:13px;color:var(--gov-navy);font-weight:600;text-decoration:none;">
+          View Full Analytics &amp; Reports →
+        </a>
+      </div>
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>RTI Request ID</th>
+              <th>Public Authority (Department)</th>
+              <th>Subject</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Statutory Deadline</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recent-requests-tbody">
+            <tr>
+              <td colspan="7" style="text-align:center;padding:24px;color:#6B7280;">Loading live database records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CITIZEN INFORMATION / SECTION 7 PROVISIONS -->
+    <div class="form-grid-3">
+      <div class="gov-card">
+        <h4 style="color:var(--gov-navy);margin-bottom:8px;font-size:15px;">⏱️ Section 7(1) Statutory Deadlines</h4>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+          Under the RTI Act 2005, Public Information Officers are mandated to provide information within <b>30 days</b>. Applications concerning life and liberty must be answered within <b>48 hours</b>.
+        </p>
+      </div>
+      <div class="gov-card">
+        <h4 style="color:var(--gov-navy);margin-bottom:8px;font-size:15px;">🤖 Google Gemini AI Assistance</h4>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+          Applicants can leverage integrated Gemini AI to automatically identify the responsible Ministry, classify queries, and receive guidance on drafting legally precise questions.
+        </p>
+      </div>
+      <div class="gov-card">
+        <h4 style="color:var(--gov-navy);margin-bottom:8px;font-size:15px;">⚖️ First Appellate Authority</h4>
+        <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">
+          If an RTI request exceeds its statutory deadline or information is incomplete, the application is automatically escalated or a First Appeal can be filed under Section 19(1).
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="gov-footer">
+    <div class="footer-top">
+      <div class="footer-col">
+        <h4>About RTI Online</h4>
+        <ul>
+          <li><a href="#">RTI Act, 2005 (Full Text)</a></li>
+          <li><a href="#">DoPT Guidelines &amp; OMs</a></li>
+          <li><a href="#">Central Information Commission</a></li>
+          <li><a href="#">Citizen Charter</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Portals &amp; Portfolios</h4>
+        <ul>
+          <li><a href="submit-request.html">Submit New RTI</a></li>
+          <li><a href="track-request.html">Track Application</a></li>
+          <li><a href="officer-dashboard.html">CPIO Officers Desk</a></li>
+          <li><a href="admin-dashboard.html">Nodal Administrator</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help &amp; Support</h4>
+        <ul>
+          <li><a href="#">User Manual &amp; FAQs</a></li>
+          <li><a href="#">Fee Payment Guidelines</a></li>
+          <li><a href="#">BPL Exemption Rules</a></li>
+          <li><a href="#">Technical Helpdesk</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Contact Public Authority</h4>
+        <p style="font-size:12.5px;color:#94A3B8;line-height:1.6;">
+          Department of Personnel &amp; Training (DoPT)<br>
+          North Block, Central Secretariat,<br>
+          New Delhi - 110001, India<br>
+          Toll-Free Helpline: 1800-11-2005
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      Designed and developed for the Government of India. Compliant with RTI Act, 2005 &amp; GIGW (Guidelines for Indian Government Websites).
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function quickFill(id) {
+      document.getElementById('quick-req-id').value = id;
+    }
+
+    function handleQuickTrack(e) {
+      e.preventDefault();
+      const val = document.getElementById('quick-req-id').value.trim();
+      if (val) {
+        window.location.href = `track-request.html?requestId=${encodeURIComponent(val)}`;
+      }
+    }
+
+    async function loadLandingData() {
+      try {
+        // Load stats
+        const stats = await API.getDashboardStats();
+        document.getElementById('stat-total').textContent = stats.totalRequests || 0;
+        document.getElementById('stat-pending').textContent = stats.pendingRequests || 0;
+        document.getElementById('stat-progress').textContent = stats.inProgressRequests || 0;
+        document.getElementById('stat-completed').textContent = stats.completedRequests || 0;
+        document.getElementById('stat-overdue').textContent = stats.overdueRequests || 0;
+        document.getElementById('stat-escalated').textContent = stats.escalatedRequests || 0;
+        document.getElementById('stat-high-prio').textContent = stats.highPriorityRequests || 0;
+
+        // Load Queue metrics
+        const queueMetrics = await API.getPriorityQueueMetrics();
+        document.getElementById('queue-count-chip').textContent = `${queueMetrics.totalInQueue} Active in PriorityQueue`;
+        document.getElementById('queue-next-in-line').textContent = queueMetrics.nextInLine;
+        if (queueMetrics.nextInLineSubject) {
+          document.getElementById('queue-next-subject').textContent = `("${queueMetrics.nextInLineSubject}")`;
+        }
+
+        // Load recent requests table
+        const requests = await API.getRequests();
+        const tbody = document.getElementById('recent-requests-tbody');
+        if (requests.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:20px;">No requests found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = requests.slice(0, 5).map(r => `
+          <tr>
+            <td>
+              <a href="request-details.html?id=${r.id}" style="font-weight:700;color:var(--gov-navy);text-decoration:none;">
+                ${r.requestId}
+              </a>
+            </td>
+            <td><b>${r.departmentName || 'Central Ministry'}</b></td>
+            <td>
+              <div style="max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${r.subject}
+              </div>
+            </td>
+            <td>${App.getPriorityBadge(r.priority, r.isLifeOrLiberty)}</td>
+            <td>${App.getStatusBadge(r.status)}</td>
+            <td>${App.getDeadlineBadge(r.remainingDays, r.status)}</td>
+            <td>
+              <a href="request-details.html?id=${r.id}" class="gov-font-btn" style="text-decoration:none;">
+                View
+              </a>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Error loading landing data:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadLandingData);
+  </script>
+</body>
+</html>

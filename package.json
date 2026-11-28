@@ -1,0 +1,19 @@
+{
+  "name": "rti-management-system",
+  "version": "1.0.0",
+  "description": "RTI Request Tracking & Management System - Government of India Online Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "rti",
+    "government-of-india",
+    "spring-boot",
+    "priority-queue",
+    "supabase",
+    "gemini-ai"
+  ],
+  "author": "Government of India / DoPT",
+  "license": "ISC"
+}

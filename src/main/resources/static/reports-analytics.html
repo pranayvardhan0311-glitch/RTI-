@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; Analytics - RTI Online Portal</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - National RTI Performance Analytics</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार रिपोर्ट एवं सांख्यिकी</div>
+        <h1>Reports &amp; Public Transparency Analytics</h1>
+        <p>Dynamic statutory compliance tracking across Central Ministries</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <button onclick="window.print()" class="btn-gov-secondary" style="color:var(--gov-navy);border-color:var(--border-color);">
+        🖨️ Export / Print Report
+      </button>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="reports-analytics.html" class="active">📊 Reports &amp; Analytics</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container">
+
+    <!-- OVERVIEW STATS -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-value" id="ana-total">0</div>
+        <div class="stat-label">Total RTI Requests</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="ana-pending" style="color:var(--gov-saffron-dark);">0</div>
+        <div class="stat-label">Pending Allocation</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="ana-progress" style="color:#2563EB;">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-box border-green">
+        <div class="stat-value" id="ana-completed" style="color:var(--gov-green);">0</div>
+        <div class="stat-label">Completed Disposals</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="ana-overdue" style="color:var(--prio-high);">0</div>
+        <div class="stat-label">Overdue Applications</div>
+      </div>
+      <div class="stat-box border-purple">
+        <div class="stat-value" id="ana-escalated" style="color:var(--status-escalated);">0</div>
+        <div class="stat-label">First Appeals (FAA)</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="ana-high" style="color:#DC2626;">0</div>
+        <div class="stat-label">High Priority</div>
+      </div>
+    </div>
+
+    <!-- CHARTS GRID -->
+    <div class="form-grid-2">
+
+      <!-- 1. DEPARTMENT-WISE REQUESTS -->
+      <div class="gov-card">
+        <div class="gov-card-header">
+          <div class="gov-card-title">🏢 Ministry / Department Distribution</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="chart-departments"></canvas>
+        </div>
+      </div>
+
+      <!-- 2. STATUS-WISE REQUESTS -->
+      <div class="gov-card">
+        <div class="gov-card-header">
+          <div class="gov-card-title">📊 Current Status Breakdown</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="chart-status"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. PRIORITY DISTRIBUTION -->
+      <div class="gov-card">
+        <div class="gov-card-header">
+          <div class="gov-card-title">⚡ Priority Distribution</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="chart-priority"></canvas>
+        </div>
+      </div>
+
+      <!-- 4. MONTHLY TREND -->
+      <div class="gov-card">
+        <div class="gov-card-header">
+          <div class="gov-card-title">📈 Monthly Inflow Statistics</div>
+        </div>
+        <div style="position:relative;height:280px;">
+          <canvas id="chart-monthly"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- STATUTORY PERFORMANCE SUMMARY -->
+    <div class="gov-card" style="margin-top:20px;">
+      <div class="gov-card-header">
+        <div class="gov-card-title">📋 Statutory Disposal Compliance Metric</div>
+      </div>
+      <p style="font-size:13.5px;color:#374151;line-height:1.7;">
+        Under Section 25 of the Right to Information Act 2005, the Central Information Commission monitors the implementation of the Act.
+        The current national electronic portal demonstrates automated deadline tracking with automated First Appellate Authority (FAA) escalations for overdue requests.
+      </p>
+    </div>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    async function loadAnalytics() {
+      try {
+        const stats = await API.getDashboardStats();
+
+        document.getElementById('ana-total').textContent = stats.totalRequests || 0;
+        document.getElementById('ana-pending').textContent = stats.pendingRequests || 0;
+        document.getElementById('ana-progress').textContent = stats.inProgressRequests || 0;
+        document.getElementById('ana-completed').textContent = stats.completedRequests || 0;
+        document.getElementById('ana-overdue').textContent = stats.overdueRequests || 0;
+        document.getElementById('ana-escalated').textContent = stats.escalatedRequests || 0;
+        document.getElementById('ana-high').textContent = stats.highPriorityRequests || 0;
+
+        renderCharts(stats);
+      } catch (err) {
+        console.error('Error loading analytics:', err);
+      }
+    }
+
+    function renderCharts(stats) {
+      if (typeof Chart === 'undefined') {
+        console.warn('Chart.js CDN not available. Rendering responsive visual SVG bar indicators.');
+        renderFallbackCharts(stats);
+        return;
+      }
+
+      // 1. Department Chart
+      const deptLabels = Object.keys(stats.departmentDistribution || {});
+      const deptValues = Object.values(stats.departmentDistribution || {});
+      new Chart(document.getElementById('chart-departments'), {
+        type: 'bar',
+        data: {
+          labels: deptLabels.map(l => l.length > 20 ? l.substring(0, 18) + '...' : l),
+          datasets: [{
+            label: 'Applications Filed',
+            data: deptValues,
+            backgroundColor: '#0B3B60',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+
+      // 2. Status Chart
+      const statusLabels = Object.keys(stats.statusDistribution || {});
+      const statusValues = Object.values(stats.statusDistribution || {});
+      new Chart(document.getElementById('chart-status'), {
+        type: 'doughnut',
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            data: statusValues,
+            backgroundColor: ['#3B82F6', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#7C3AED', '#06B6D4']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right' } }
+        }
+      });
+
+      // 3. Priority Chart
+      const prioKeys = ['HIGH', 'MEDIUM', 'LOW'];
+      const prioValues = prioKeys.map(k => (stats.priorityDistribution && stats.priorityDistribution[k]) || 0);
+      new Chart(document.getElementById('chart-priority'), {
+        type: 'pie',
+        data: {
+          labels: ['High Priority', 'Medium Priority', 'Low Priority'],
+          datasets: [{
+            data: prioValues,
+            backgroundColor: ['#DC2626', '#D97706', '#2563EB']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // 4. Monthly Chart
+      const monthlyKeys = Object.keys(stats.monthlyStats || {});
+      const monthlyValues = Object.values(stats.monthlyStats || {});
+      new Chart(document.getElementById('chart-monthly'), {
+        type: 'line',
+        data: {
+          labels: monthlyKeys,
+          datasets: [{
+            label: 'Monthly Applications',
+            data: monthlyValues,
+            borderColor: '#FF9933',
+            backgroundColor: 'rgba(255, 153, 51, 0.1)',
+            fill: true,
+            tension: 0.3,
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    function renderFallbackCharts(stats) {
+      // 1. Department Fallback
+      const deptBox = document.getElementById('chart-departments').parentElement;
+      const deptEntries = Object.entries(stats.departmentDistribution || {});
+      const maxDept = Math.max(...deptEntries.map(e => e[1]), 1);
+      deptBox.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;height:100%;overflow-y:auto;padding:8px 0;">
+          ${deptEntries.map(([name, count]) => `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                <span style="font-weight:600;color:#0B3B60;">${name}</span>
+                <span style="font-weight:700;">${count}</span>
+              </div>
+              <div style="background:#E2E8F0;height:12px;border-radius:6px;overflow:hidden;">
+                <div style="background:#0B3B60;height:100%;width:${Math.round((count/maxDept)*100)}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 2. Status Fallback
+      const statusBox = document.getElementById('chart-status').parentElement;
+      const statusEntries = Object.entries(stats.statusDistribution || {});
+      const maxStatus = Math.max(...statusEntries.map(e => e[1]), 1);
+      statusBox.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;height:100%;overflow-y:auto;padding:8px 0;">
+          ${statusEntries.map(([status, count]) => `
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px;">
+                <span>${App.getStatusBadge(status)}</span>
+                <span style="font-weight:700;">${count}</span>
+              </div>
+              <div style="background:#E2E8F0;height:12px;border-radius:6px;overflow:hidden;">
+                <div style="background:#138808;height:100%;width:${Math.round((count/maxStatus)*100)}%;"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 3. Priority Fallback
+      const prioBox = document.getElementById('chart-priority').parentElement;
+      const prioEntries = Object.entries(stats.priorityDistribution || {});
+      prioBox.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:12px;padding:12px 0;">
+          ${prioEntries.map(([prio, count]) => `
+            <div style="padding:10px;border-radius:6px;background:${prio === 'HIGH' ? '#FEE2E2' : prio === 'MEDIUM' ? '#FEF3C7' : '#EFF6FF'};">
+              <div style="display:flex;justify-content:space-between;font-weight:700;font-size:13px;">
+                <span>${App.getPriorityBadge(prio)}</span>
+                <span>${count} Requests</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      // 4. Monthly Fallback
+      const monthlyBox = document.getElementById('chart-monthly').parentElement;
+      const monthlyEntries = Object.entries(stats.monthlyStats || {});
+      monthlyBox.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:10px;padding:8px 0;">
+          ${monthlyEntries.map(([m, count]) => `
+            <div style="display:flex;justify-content:space-between;padding:8px 12px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:4px;font-size:13px;">
+              <span style="font-weight:600;">${m}</span>
+              <span style="font-weight:700;color:var(--gov-saffron-dark);">${count} Requests Filed</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAnalytics);
+  </script>
+</body>
+</html>

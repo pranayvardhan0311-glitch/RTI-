@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Citizen Dashboard - RTI Online Portal</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - Citizen Portal</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार ऑनलाइन पोर्टल</div>
+        <h1>Citizen Applicant Dashboard</h1>
+        <p>Manage, track, and appeal your electronic RTI applications</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <a href="submit-request.html" class="btn-gov-primary">+ File New RTI Request</a>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="submit-request.html">📝 Submit RTI</a></li>
+      <li><a href="track-request.html">🔍 Track Request</a></li>
+      <li><a href="applicant-dashboard.html" class="active">👤 Citizen Dashboard</a></li>
+      <li><a href="notifications.html">🔔 Notifications</a></li>
+      <li><a href="profile-settings.html">⚙️ Profile</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container">
+
+    <!-- APPLICANT SUMMARY STRIP -->
+    <div style="background:#FFFFFF;border:1px solid var(--border-color);border-radius:6px;padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h2 style="font-size:18px;color:var(--gov-navy);margin-bottom:4px;">
+          Welcome, <span id="dash-user-name">Citizen Applicant</span>
+        </h2>
+        <div style="font-size:13px;color:var(--text-muted);">
+          Email: <b id="dash-user-email">—</b> | Phone: <b id="dash-user-phone">—</b> | Category: <span id="dash-bpl-status">—</span>
+        </div>
+      </div>
+      <div>
+        <a href="submit-request.html" class="btn-gov-primary" style="font-size:13.5px;">
+          ✍️ File New RTI Request
+        </a>
+      </div>
+    </div>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-value" id="c-stat-total">0</div>
+        <div class="stat-label">My Total RTIs</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="c-stat-pending" style="color:var(--gov-saffron-dark);">0</div>
+        <div class="stat-label">Pending Disposal</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="c-stat-progress" style="color:#2563EB;">0</div>
+        <div class="stat-label">Under Investigation</div>
+      </div>
+      <div class="stat-box border-green">
+        <div class="stat-value" id="c-stat-completed" style="color:var(--gov-green);">0</div>
+        <div class="stat-label">Information Provided</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="c-stat-overdue" style="color:var(--prio-high);">0</div>
+        <div class="stat-label">Overdue Applications</div>
+      </div>
+      <div class="stat-box border-purple">
+        <div class="stat-value" id="c-stat-escalated" style="color:var(--status-escalated);">0</div>
+        <div class="stat-label">First Appeals (FAA)</div>
+      </div>
+    </div>
+
+    <!-- FILTER & SEARCH BAR -->
+    <div class="filter-bar">
+      <div class="filter-input">
+        <input type="text" id="c-search-input" class="form-control" placeholder="Search by RTI ID, Subject, or Department..." oninput="applyFilters()">
+      </div>
+      <div style="min-width:160px;">
+        <select id="c-filter-status" class="form-control" onchange="applyFilters()">
+          <option value="ALL">All Statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="ASSIGNED">Assigned</option>
+          <option value="UNDER_REVIEW">Under Review</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="OVERDUE">Overdue</option>
+          <option value="ESCALATED">Escalated</option>
+        </select>
+      </div>
+      <div style="min-width:150px;">
+        <select id="c-filter-priority" class="form-control" onchange="applyFilters()">
+          <option value="ALL">All Priorities</option>
+          <option value="HIGH">High Priority</option>
+          <option value="MEDIUM">Medium Priority</option>
+          <option value="LOW">Low Priority</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RTI REQUESTS TABLE -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          📋 My Submitted Applications &amp; Appeals
+        </div>
+        <span id="c-table-count" style="font-size:13px;color:var(--text-muted);">Showing 0 applications</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>RTI ID</th>
+              <th>Public Authority</th>
+              <th>Subject Matter</th>
+              <th>Priority</th>
+              <th>Current Status</th>
+              <th>Filing Date</th>
+              <th>Statutory Deadline</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="applicant-requests-tbody">
+            <tr>
+              <td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">
+                Loading your applications...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let myRequests = [];
+    let currentUser = null;
+
+    async function loadApplicantDashboard() {
+      currentUser = Auth.requireAuth(['APPLICANT', 'ADMIN']);
+      if (!currentUser) return;
+
+      document.getElementById('dash-user-name').textContent = currentUser.fullName;
+      document.getElementById('dash-user-email').textContent = currentUser.email;
+      document.getElementById('dash-user-phone').textContent = currentUser.phone || '—';
+      document.getElementById('dash-bpl-status').textContent = currentUser.isBpl ? `BPL Exemption (${currentUser.bplCardNo || 'Verified'})` : 'Standard Citizen';
+
+      try {
+        myRequests = await API.getRequests({ applicantId: currentUser.id });
+
+        // Update stats counters
+        document.getElementById('c-stat-total').textContent = myRequests.length;
+        document.getElementById('c-stat-pending').textContent = myRequests.filter(r => r.status === 'SUBMITTED' || r.status === 'ASSIGNED').length;
+        document.getElementById('c-stat-progress').textContent = myRequests.filter(r => r.status === 'IN_PROGRESS' || r.status === 'UNDER_REVIEW' || r.status === 'REPLY_PREPARED').length;
+        document.getElementById('c-stat-completed').textContent = myRequests.filter(r => r.status === 'COMPLETED').length;
+        document.getElementById('c-stat-overdue').textContent = myRequests.filter(r => r.isOverdue || r.remainingDays < 0).length;
+        document.getElementById('c-stat-escalated').textContent = myRequests.filter(r => r.isEscalated || r.status === 'ESCALATED').length;
+
+        renderTable(myRequests);
+      } catch (err) {
+        console.error('Error loading applicant data:', err);
+      }
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('applicant-requests-tbody');
+      document.getElementById('c-table-count').textContent = `Showing ${list.length} application(s)`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted);">
+              No matching RTI applications found. <a href="submit-request.html" style="color:var(--gov-navy);font-weight:700;">File your first RTI</a>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>
+            <a href="request-details.html?id=${r.id}" style="font-weight:700;color:var(--gov-navy);text-decoration:none;">
+              ${r.requestId}
+            </a>
+          </td>
+          <td><b>${r.departmentName || 'Central Ministry'}</b></td>
+          <td>
+            <div style="max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${r.subject}">
+              ${r.subject}
+            </div>
+          </td>
+          <td>${App.getPriorityBadge(r.priority, r.isLifeOrLiberty)}</td>
+          <td>${App.getStatusBadge(r.status)}</td>
+          <td>${App.formatDate(r.submissionDate)}</td>
+          <td>${App.getDeadlineBadge(r.remainingDays, r.status)}</td>
+          <td>
+            <div style="display:flex;gap:6px;">
+              <a href="request-details.html?id=${r.id}" class="gov-font-btn" style="text-decoration:none;">
+                View
+              </a>
+              ${(r.isOverdue || r.remainingDays < 0) && r.status !== 'COMPLETED' && r.status !== 'ESCALATED' ? `
+                <a href="request-details.html?id=${r.id}#appeal" class="gov-font-btn" style="background:#7C3AED;border-color:#7C3AED;text-decoration:none;">
+                  ⚡ Appeal
+                </a>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('c-search-input').value.toLowerCase().trim();
+      const status = document.getElementById('c-filter-status').value;
+      const priority = document.getElementById('c-filter-priority').value;
+
+      let filtered = myRequests;
+      if (status !== 'ALL') {
+        filtered = filtered.filter(r => r.status === status);
+      }
+      if (priority !== 'ALL') {
+        filtered = filtered.filter(r => r.priority === priority);
+      }
+      if (q) {
+        filtered = filtered.filter(r =>
+          r.requestId.toLowerCase().includes(q) ||
+          r.subject.toLowerCase().includes(q) ||
+          (r.departmentName && r.departmentName.toLowerCase().includes(q))
+        );
+      }
+      renderTable(filtered);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadApplicantDashboard);
+  </script>
+</body>
+</html>

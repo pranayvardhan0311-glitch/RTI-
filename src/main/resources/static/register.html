@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Registration - RTI Online Portal</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार ऑनलाइन पोर्टल</div>
+        <h1>New User Registration</h1>
+        <p>Central Portal for Citizens &amp; Public Authorities</p>
+      </div>
+    </div>
+    <a href="login.html" class="btn-gov-secondary" style="color:var(--gov-navy);border-color:var(--border-color);">
+      Already Registered? Sign In
+    </a>
+  </header>
+
+  <main class="gov-container" style="max-width:850px;margin-top:24px;">
+    <div class="gov-card" style="border-top:4px solid var(--gov-saffron);">
+      <div class="gov-card-header">
+        <div class="gov-card-title">📝 Account Registration Form</div>
+      </div>
+
+      <div id="reg-alert" style="display:none;padding:12px;border-radius:4px;font-size:13.5px;margin-bottom:16px;"></div>
+
+      <form id="reg-form" onsubmit="handleRegister(event)">
+        <!-- Role Selection -->
+        <div class="form-group">
+          <label class="form-label">Select User Account Type <span class="required">*</span></label>
+          <div style="display:flex;gap:20px;padding:8px 0;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="reg-role" value="APPLICANT" checked onchange="toggleRoleFields()">
+              <b>Citizen Applicant</b> (Seek Information under RTI Act)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="radio" name="reg-role" value="OFFICER" onchange="toggleRoleFields()">
+              <b>Public Officer (CPIO)</b> (Process RTI requests)
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="reg-name">Full Name <span class="required">*</span></label>
+            <input type="text" id="reg-name" class="form-control" placeholder="e.g. Ramesh Kumar" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email ID (Used for Login &amp; Notifications) <span class="required">*</span></label>
+            <input type="email" id="reg-email" class="form-control" placeholder="name@domain.com" required>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Create Password <span class="required">*</span></label>
+            <input type="password" id="reg-password" class="form-control" placeholder="Minimum 6 characters" required minlength="6">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">Mobile Number <span class="required">*</span></label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="+91-9876543210" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-address">Postal / Communication Address <span class="required">*</span></label>
+          <textarea id="reg-address" class="form-control" rows="2" placeholder="Complete address including PIN Code" required></textarea>
+        </div>
+
+        <!-- APPLICANT SPECIFIC: BPL EXEMPTION -->
+        <div id="applicant-fields" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px;margin-bottom:16px;">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;cursor:pointer;">
+            <input type="checkbox" id="reg-is-bpl" onchange="toggleBplCard()">
+            Belong to Below Poverty Line (BPL) Category? (Eligible for RTI Fee Waiver under Sec 7(5))
+          </label>
+          <div id="bpl-card-group" style="display:none;margin-top:10px;">
+            <label class="form-label" for="reg-bpl-no">BPL Ration Card / Certificate Number <span class="required">*</span></label>
+            <input type="text" id="reg-bpl-no" class="form-control" placeholder="e.g. BPL-DL-2024-8931">
+          </div>
+        </div>
+
+        <!-- OFFICER SPECIFIC FIELDS -->
+        <div id="officer-fields" style="display:none;background:#FFF7ED;border:1px solid #FFEDD5;border-radius:6px;padding:14px;margin-bottom:16px;">
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" for="reg-dept">Public Authority (Department) <span class="required">*</span></label>
+              <select id="reg-dept" class="form-control">
+                <option value="">-- Select Central Department --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-designation">Official Designation <span class="required">*</span></label>
+              <input type="text" id="reg-designation" class="form-control" placeholder="e.g. CPIO &amp; Under Secretary">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reg-empid">Employee / Service ID <span class="required">*</span></label>
+              <input type="text" id="reg-empid" class="form-control" placeholder="e.g. GOV-RLY-902">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-gov-primary" style="width:100%;justify-content:center;padding:12px;">
+          Complete Registration &amp; Activate Account
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function toggleRoleFields() {
+      const role = document.querySelector('input[name="reg-role"]:checked').value;
+      const appFields = document.getElementById('applicant-fields');
+      const offFields = document.getElementById('officer-fields');
+      if (role === 'OFFICER') {
+        appFields.style.display = 'none';
+        offFields.style.display = 'block';
+      } else {
+        appFields.style.display = 'block';
+        offFields.style.display = 'none';
+      }
+    }
+
+    function toggleBplCard() {
+      const isBpl = document.getElementById('reg-is-bpl').checked;
+      document.getElementById('bpl-card-group').style.display = isBpl ? 'block' : 'none';
+    }
+
+    async function loadDepartments() {
+      try {
+        const depts = await API.getDepartments();
+        const sel = document.getElementById('reg-dept');
+        depts.forEach(d => {
+          const opt = document.createElement('option');
+          opt.value = d.id;
+          opt.textContent = `${d.name} (${d.code})`;
+          sel.appendChild(opt);
+        });
+      } catch (err) {
+        console.error('Error fetching departments:', err);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const role = document.querySelector('input[name="reg-role"]:checked').value;
+      const isBpl = document.getElementById('reg-is-bpl').checked;
+
+      const payload = {
+        fullName: document.getElementById('reg-name').value.trim(),
+        email: document.getElementById('reg-email').value.trim(),
+        password: document.getElementById('reg-password').value,
+        phone: document.getElementById('reg-phone').value.trim(),
+        address: document.getElementById('reg-address').value.trim(),
+        role: role,
+        isBpl: isBpl,
+        bplCardNo: isBpl ? document.getElementById('reg-bpl-no').value.trim() : null,
+        departmentId: role === 'OFFICER' ? document.getElementById('reg-dept').value : null,
+        designation: role === 'OFFICER' ? document.getElementById('reg-designation').value.trim() : null,
+        employeeId: role === 'OFFICER' ? document.getElementById('reg-empid').value.trim() : null
+      };
+
+      const alertBox = document.getElementById('reg-alert');
+      alertBox.style.display = 'none';
+
+      try {
+        const user = await API.register(payload);
+        Auth.setUser(user, user.token);
+        alertBox.style.background = '#DCFCE7';
+        alertBox.style.border = '1px solid #86EFAC';
+        alertBox.style.color = '#166534';
+        alertBox.textContent = 'Registration successful! Redirecting to your dashboard...';
+        alertBox.style.display = 'block';
+
+        setTimeout(() => {
+          if (user.role === 'OFFICER') window.location.href = 'officer-dashboard.html';
+          else window.location.href = 'applicant-dashboard.html';
+        }, 1000);
+      } catch (err) {
+        alertBox.style.background = '#FEE2E2';
+        alertBox.style.border = '1px solid #FCA5A5';
+        alertBox.style.color = '#991B1B';
+        alertBox.textContent = err.message || 'Registration failed.';
+        alertBox.style.display = 'block';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadDepartments);
+  </script>
+</body>
+</html>

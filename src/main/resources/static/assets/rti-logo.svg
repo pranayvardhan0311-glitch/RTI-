@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 80" width="100%" height="100%">
+  <!-- RTI Official Logo Emblem -->
+  <g>
+    <!-- Magnifying Glass / Sheet of Info -->
+    <rect x="10" y="15" width="45" height="50" rx="4" fill="#FFFFFF" stroke="#0B3B60" stroke-width="3" />
+    <line x1="18" y1="28" x2="47" y2="28" stroke="#FF9933" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="18" y1="36" x2="47" y2="36" stroke="#0B3B60" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="18" y1="44" x2="47" y2="44" stroke="#138808" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="18" y1="52" x2="35" y2="52" stroke="#0B3B60" stroke-width="2" stroke-linecap="round" />
+
+    <!-- Stamp of Openness / Eye of Citizen -->
+    <circle cx="48" cy="50" r="16" fill="#FF9933" opacity="0.9" stroke="#0B3B60" stroke-width="2" />
+    <circle cx="48" cy="50" r="7" fill="#FFFFFF" />
+    <circle cx="48" cy="50" r="3" fill="#000080" />
+
+    <!-- Text: RTI / सूचना का अधिकार -->
+    <text x="75" y="34" font-family="'Mukta', 'Segoe UI', sans-serif" font-size="20" font-weight="900" fill="#0B3B60" letter-spacing="1">
+      RTI ONLINE
+    </text>
+    <text x="75" y="52" font-family="'Mukta', 'Nirmala UI', sans-serif" font-size="12" font-weight="700" fill="#D97706">
+      सूचना का अधिकार
+    </text>
+    <text x="75" y="66" font-family="'Segoe UI', sans-serif" font-size="9" font-weight="600" fill="#4B5563" letter-spacing="0.5">
+      RIGHT TO INFORMATION PORTAL
+    </text>
+  </g>
+</svg>

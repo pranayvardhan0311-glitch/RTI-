@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CPIO Officer Desk - RTI Online Portal</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - Public Authority CPIO Workbench</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">केंद्रीय लोक सूचना अधिकारी (CPIO) कार्यपटल</div>
+        <h1>CPIO Officer Workbench &amp; PriorityQueue Desk</h1>
+        <p>Statutory disposal under Section 7(1) of Right to Information Act, 2005</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <span class="user-role-tag" style="padding:6px 12px;font-size:12px;">CPIO Clearance Active</span>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="officer-dashboard.html" class="active">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+      <li><a href="track-request.html">🔍 Track Request</a></li>
+      <li><a href="notifications.html">🔔 Notifications</a></li>
+      <li><a href="reports-analytics.html">📊 Reports &amp; Analytics</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container">
+
+    <!-- OFFICER WELCOME STRIP -->
+    <div style="background:#FFFFFF;border:1px solid var(--border-color);border-radius:6px;padding:18px 24px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h2 style="font-size:18px;color:var(--gov-navy);margin-bottom:4px;">
+          Officer: <span id="officer-name">Shri Rajesh Sharma</span>
+        </h2>
+        <div style="font-size:13px;color:var(--text-muted);">
+          Designation: <b id="officer-desig">CPIO</b> | Department: <b id="officer-dept">Ministry of Railways</b>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="dequeueNextRequest()" class="btn-gov-primary" style="background:#0B3B60;color:#FFF;">
+          ⚡ Dequeue Next Priority Item
+        </button>
+        <button onclick="rebuildQueue()" class="btn-gov-secondary" style="color:var(--gov-navy);border-color:var(--border-color);">
+          🔄 Re-sync PriorityQueue Heap
+        </button>
+      </div>
+    </div>
+
+    <!-- JAVA PRIORITY QUEUE METRICS -->
+    <div class="stats-strip">
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="q-total" style="color:var(--gov-navy);">0</div>
+        <div class="stat-label">In Java PriorityQueue</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="q-high" style="color:#DC2626;">0</div>
+        <div class="stat-label">High Priority Requests</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="q-life" style="color:#B91C1C;">0</div>
+        <div class="stat-label">🚨 Life/Liberty (48-Hr)</div>
+      </div>
+      <div class="stat-box border-orange">
+        <div class="stat-value" id="q-approaching" style="color:#D97706;">0</div>
+        <div class="stat-label">Approaching (&le; 5 Days)</div>
+      </div>
+      <div class="stat-box border-red">
+        <div class="stat-value" id="q-overdue" style="color:#991B1B;">0</div>
+        <div class="stat-label">Overdue Applications</div>
+      </div>
+    </div>
+
+    <!-- PRIORITY QUEUE EXPLANATION BANNER -->
+    <div class="queue-highlight-box">
+      <div>
+        <div class="queue-highlight-title">
+          <span>🧠 Java java.util.PriorityQueue Dispatch Order</span>
+          <span class="queue-badge-chip">Max-Heap Dynamic Scoring</span>
+        </div>
+        <div style="font-size:12.5px;color:#1E3A8A;margin-top:4px;line-height:1.5;">
+          The backend maintains an in-memory <code>java.util.PriorityQueue&lt;RTIRequest&gt;</code> with custom <code>RTIRequestComparator</code>.
+          Ordering strictly enforces: <b>1.</b> Life &amp; Liberty Urgency (+5000) &gt; <b>2.</b> Priority Weight (High: 3000, Med: 2000, Low: 1000) &gt; <b>3.</b> Statutory Deadline Proximity (Fewest remaining days) &gt; <b>4.</b> FIFO.
+        </div>
+      </div>
+      <div style="font-size:13px;color:#1E40AF;">
+        Next Item to Process: <b id="q-top-id" style="font-size:15px;color:#0B3B60;">—</b>
+      </div>
+    </div>
+
+    <!-- PRIORITY QUEUE TABLE -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          ⚡ Active PriorityQueue Snapshot (Sorted Processing Order)
+        </div>
+        <span id="queue-count-label" style="font-size:13px;color:var(--text-muted);">0 items waiting</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>Queue Rank</th>
+              <th>Request ID</th>
+              <th>Priority Level</th>
+              <th>Department</th>
+              <th>Subject Matter</th>
+              <th>Current Status</th>
+              <th>Statutory Deadline</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="priority-queue-tbody">
+            <tr>
+              <td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted);">
+                Inspecting Java PriorityQueue heap...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OFFICER'S ASSIGNED REQUESTS -->
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">
+          📋 My Specifically Assigned Applications
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>Citizen Applicant</th>
+              <th>Subject</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Deadline</th>
+              <th>Quick Actions</th>
+            </tr>
+          </thead>
+          <tbody id="assigned-requests-tbody">
+            <tr>
+              <td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted);">
+                Loading assigned dossiers...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentUser = null;
+
+    async function loadOfficerDashboard() {
+      currentUser = Auth.requireAuth(['OFFICER', 'ADMIN']);
+      if (!currentUser) return;
+
+      document.getElementById('officer-name').textContent = currentUser.fullName;
+      document.getElementById('officer-desig').textContent = currentUser.designation || 'CPIO Under Secretary';
+
+      try {
+        // Load Queue Metrics
+        const metrics = await API.getPriorityQueueMetrics();
+        document.getElementById('q-total').textContent = metrics.totalInQueue;
+        document.getElementById('q-high').textContent = metrics.highPriorityCount;
+        document.getElementById('q-life').textContent = metrics.lifeOrLibertyEmergencyCount;
+        document.getElementById('q-approaching').textContent = metrics.approachingDeadlineCount;
+        document.getElementById('q-overdue').textContent = metrics.overdueInQueueCount;
+        document.getElementById('q-top-id').textContent = metrics.nextInLine;
+
+        // Load Queue Snapshot
+        const queueList = await API.getPriorityQueue();
+        renderQueueTable(queueList);
+
+        // Load Assigned requests
+        const assigned = await API.getRequests({ officerId: currentUser.id });
+        renderAssignedTable(assigned);
+      } catch (err) {
+        console.error('Error loading officer dashboard:', err);
+      }
+    }
+
+    function renderQueueTable(list) {
+      const tbody = document.getElementById('priority-queue-tbody');
+      document.getElementById('queue-count-label').textContent = `${list.length} item(s) in priority queue`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;">PriorityQueue is empty.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((r, idx) => `
+        <tr style="${idx === 0 ? 'background:#EFF6FF;font-weight:600;' : ''}">
+          <td>
+            <span style="background:${idx === 0 ? '#1E40AF' : '#E2E8F0'};color:${idx === 0 ? '#FFF' : '#334155'};padding:3px 8px;border-radius:12px;font-size:12px;font-weight:800;">
+              #${idx + 1} ${idx === 0 ? 'NEXT' : ''}
+            </span>
+          </td>
+          <td>
+            <a href="request-details.html?id=${r.id}" style="color:var(--gov-navy);text-decoration:none;font-weight:700;">
+              ${r.requestId}
+            </a>
+          </td>
+          <td>${App.getPriorityBadge(r.priority, r.isLifeOrLiberty)}</td>
+          <td><b>${r.departmentName || 'Central Ministry'}</b></td>
+          <td>
+            <div style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${r.subject}
+            </div>
+          </td>
+          <td>${App.getStatusBadge(r.status)}</td>
+          <td>${App.getDeadlineBadge(r.remainingDays, r.status)}</td>
+          <td>
+            <a href="request-details.html?id=${r.id}" class="gov-font-btn" style="text-decoration:none;">
+              Process
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAssignedTable(list) {
+      const tbody = document.getElementById('assigned-requests-tbody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;">No specifically assigned requests.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td>
+            <a href="request-details.html?id=${r.id}" style="color:var(--gov-navy);font-weight:700;text-decoration:none;">
+              ${r.requestId}
+            </a>
+          </td>
+          <td>${r.applicantName || 'Citizen Applicant'}</td>
+          <td>
+            <div style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              ${r.subject}
+            </div>
+          </td>
+          <td>${App.getPriorityBadge(r.priority, r.isLifeOrLiberty)}</td>
+          <td>${App.getStatusBadge(r.status)}</td>
+          <td>${App.getDeadlineBadge(r.remainingDays, r.status)}</td>
+          <td>
+            <a href="request-details.html?id=${r.id}" class="gov-font-btn" style="text-decoration:none;">
+              View &amp; Reply
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function dequeueNextRequest() {
+      try {
+        const res = await API.dequeueHighestPriority();
+        alert(`Success: ${res.message}`);
+        loadOfficerDashboard();
+      } catch (err) {
+        alert(err.message || 'Error dequeueing request.');
+      }
+    }
+
+    async function rebuildQueue() {
+      try {
+        const res = await API.rebuildPriorityQueue();
+        alert(`Success: ${res.message}. Total in queue: ${res.rebuiltSize}`);
+        loadOfficerDashboard();
+      } catch (err) {
+        alert(err.message || 'Error rebuilding queue.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOfficerDashboard);
+  </script>
+</body>
+</html>

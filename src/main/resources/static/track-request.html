@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track RTI Request Status - Government of India</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - Public Tracking System</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार ऑनलाइन ट्रैकिंग</div>
+        <h1>Track RTI Application Status</h1>
+        <p>Real-time lifecycle inspection from submission to certified disposal</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <img src="assets/rti-logo.svg" alt="RTI Logo" class="gov-rti-logo">
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="submit-request.html">📝 Submit RTI</a></li>
+      <li><a href="track-request.html" class="active">🔍 Track Request</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="reports-analytics.html">📊 Reports &amp; Analytics</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container" style="max-width:1050px;">
+
+    <!-- SEARCH CARD -->
+    <div class="gov-card" style="border-top:4px solid var(--gov-saffron);">
+      <div class="gov-card-header">
+        <div class="gov-card-title">🔍 Enter RTI Registration Number</div>
+      </div>
+      <form onsubmit="searchTracking(event)" style="display:flex;gap:12px;flex-wrap:wrap;">
+        <input type="text" id="track-id-input" class="form-control" style="flex:1;min-width:260px;" placeholder="e.g. RTI/2026/00101" required>
+        <button type="submit" class="btn-gov-primary" style="padding:10px 24px;">
+          Search Status
+        </button>
+      </form>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+        Sample IDs to test:
+        <a href="javascript:void(0)" onclick="setAndTrack('RTI/2026/00101')">RTI/2026/00101 (Railways)</a> |
+        <a href="javascript:void(0)" onclick="setAndTrack('RTI/2026/00103')">RTI/2026/00103 (Health - 48h Life/Liberty)</a> |
+        <a href="javascript:void(0)" onclick="setAndTrack('RTI/2026/00104')">RTI/2026/00104 (Overdue / Escalated)</a> |
+        <a href="javascript:void(0)" onclick="setAndTrack('RTI/2026/00105')">RTI/2026/00105 (Completed)</a>
+      </div>
+    </div>
+
+    <!-- ERROR ALERT -->
+    <div id="track-error" style="display:none;background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B;padding:14px;border-radius:6px;margin-bottom:20px;"></div>
+
+    <!-- RESULT CONTAINER -->
+    <div id="track-result" style="display:none;">
+
+      <!-- STATUS HIGHLIGHT CARD -->
+      <div class="gov-card" style="border-top:4px solid var(--gov-navy);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
+          <div>
+            <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Registration Number</div>
+            <h2 id="res-req-id" style="font-size:22px;color:var(--gov-navy);margin-top:2px;">—</h2>
+            <div id="res-dept" style="font-size:14px;font-weight:700;color:#374151;margin-top:4px;">—</div>
+          </div>
+          <div style="text-align:right;">
+            <div id="res-status-badge">—</div>
+            <div id="res-priority-badge" style="margin-top:6px;">—</div>
+          </div>
+        </div>
+
+        <div class="form-grid-3" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px;margin-bottom:20px;font-size:13px;">
+          <div><b>Filing Date:</b> <span id="res-date">—</span></div>
+          <div><b>Statutory Deadline:</b> <span id="res-deadline" style="color:#D97706;font-weight:700;">—</span></div>
+          <div><b>Days Remaining:</b> <span id="res-remaining">—</span></div>
+          <div><b>Assigned CPIO:</b> <span id="res-officer">Pending Assignment</span></div>
+          <div><b>Category:</b> <span id="res-category">General Information</span></div>
+          <div><b>Fee Verification:</b> <span id="res-fee">₹10.00 Verified</span></div>
+        </div>
+
+        <!-- SUBJECT & DESCRIPTION -->
+        <div style="margin-bottom:20px;">
+          <h4 style="color:var(--gov-navy);font-size:14.5px;margin-bottom:6px;">Subject Matter of RTI:</h4>
+          <p id="res-subject" style="font-size:14px;font-weight:600;color:#1F2937;margin-bottom:12px;">—</p>
+          <h4 style="color:var(--gov-navy);font-size:14.5px;margin-bottom:6px;">Information Sought:</h4>
+          <div id="res-description" style="font-size:13.5px;color:#4B5563;background:#F9FAFB;padding:12px;border:1px solid #E5E7EB;border-radius:4px;white-space:pre-wrap;">—</div>
+        </div>
+
+        <!-- OFFICIAL REPLY (IF COMPLETED) -->
+        <div id="res-reply-box" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;border-left:4px solid #10B981;border-radius:6px;padding:16px;margin-bottom:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h4 style="color:#065F46;font-size:15px;display:flex;align-items:center;gap:6px;">
+              <span>📜 Official CPIO Response &amp; Order</span>
+            </h4>
+            <span style="font-size:11px;background:#10B981;color:#FFF;padding:2px 6px;border-radius:3px;">CERTIFIED</span>
+          </div>
+          <div id="res-reply-text" style="font-size:13.5px;color:#1F2937;margin-bottom:10px;">—</div>
+          <div id="res-reply-doc" style="font-size:13px;"></div>
+        </div>
+
+        <!-- ATTACHED PROOFS & SUPPORTING DOCUMENTS -->
+        <div id="res-docs-container" style="display:none;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:16px;margin-bottom:20px;">
+          <h4 style="color:var(--gov-navy);font-size:14.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+            <span>📎 Attached Proofs &amp; Supporting Documents</span>
+          </h4>
+          <div id="res-docs-list" style="font-size:13px;display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- AUDIT TIMELINE -->
+        <div>
+          <h3 style="font-size:16px;color:var(--gov-navy);margin-bottom:12px;border-bottom:1px solid #E5E7EB;padding-bottom:6px;">
+            ⏱️ Official Processing History &amp; Timeline
+          </h3>
+          <div class="timeline" id="res-timeline">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function setAndTrack(id) {
+      document.getElementById('track-id-input').value = id;
+      executeTrack(id);
+    }
+
+    function searchTracking(e) {
+      e.preventDefault();
+      const id = document.getElementById('track-id-input').value.trim();
+      if (id) executeTrack(id);
+    }
+
+    async function executeTrack(reqId) {
+      const errBox = document.getElementById('track-error');
+      const resBox = document.getElementById('track-result');
+      errBox.style.display = 'none';
+      resBox.style.display = 'none';
+
+      try {
+        const data = await API.trackRequest(reqId);
+        const req = data.request;
+        const history = data.history || [];
+        const docs = data.documents || [];
+
+        document.getElementById('res-req-id').textContent = req.requestId;
+        document.getElementById('res-dept').textContent = req.departmentName || 'Central Ministry';
+        document.getElementById('res-status-badge').innerHTML = App.getStatusBadge(req.status);
+        document.getElementById('res-priority-badge').innerHTML = App.getPriorityBadge(req.priority, req.isLifeOrLiberty);
+
+        document.getElementById('res-date').textContent = App.formatDateTime(req.submissionDate);
+        document.getElementById('res-deadline').textContent = App.formatDate(req.deadline);
+        document.getElementById('res-remaining').innerHTML = App.getDeadlineBadge(req.remainingDays, req.status);
+        document.getElementById('res-officer').textContent = req.assignedOfficerName || 'Under Nodal Allocation';
+        document.getElementById('res-category').textContent = req.category || 'General';
+        document.getElementById('res-fee').textContent = `₹${req.feeAmount} (${req.feePaymentRef || 'PAID'})`;
+
+        document.getElementById('res-subject').textContent = req.subject;
+        document.getElementById('res-description').textContent = req.description;
+
+        // Official reply check
+        const replyBox = document.getElementById('res-reply-box');
+        if (req.officialReplySummary || req.status === 'COMPLETED') {
+          replyBox.style.display = 'block';
+          document.getElementById('res-reply-text').textContent = req.officialReplySummary || 'Information dispatched as per records.';
+
+          const replyDoc = docs.find(d => d.documentType === 'OFFICIAL_REPLY');
+          const docEl = document.getElementById('res-reply-doc');
+          if (replyDoc) {
+            docEl.innerHTML = `📎 <a href="${replyDoc.fileUrl}" target="_blank" download="${replyDoc.fileName}" style="color:#0B3B60;font-weight:700;">Download Certified Reply Attachment (${replyDoc.fileName})</a>`;
+          } else {
+            docEl.innerHTML = '';
+          }
+        } else {
+          replyBox.style.display = 'none';
+        }
+
+        // Render attached proofs
+        const docsContainer = document.getElementById('res-docs-container');
+        const docsList = document.getElementById('res-docs-list');
+        const supportingDocs = docs.filter(d => d.documentType !== 'OFFICIAL_REPLY');
+        if (supportingDocs.length > 0) {
+          docsContainer.style.display = 'block';
+          docsList.innerHTML = supportingDocs.map(d => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #E2E8F0;">
+              <div>
+                <b>📎 ${d.fileName}</b>
+                ${d.remarks ? `<div style="font-size:11.5px;color:var(--text-muted);">${d.remarks}</div>` : ''}
+              </div>
+              <a href="${d.fileUrl}" target="_blank" download="${d.fileName}" class="gov-font-btn" style="text-decoration:none;padding:3px 8px;font-size:12px;">
+                View / Download
+              </a>
+            </div>
+          `).join('');
+        } else {
+          docsContainer.style.display = 'none';
+        }
+
+        // Render timeline
+        const timelineEl = document.getElementById('res-timeline');
+        if (history.length === 0) {
+          timelineEl.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No history records logged yet.</div>';
+        } else {
+          timelineEl.innerHTML = history.map(h => `
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-actor">${h.actorName} (${h.actorRole})</span>
+                  <span class="timeline-time">${App.formatDateTime(h.createdAt)}</span>
+                </div>
+                <div class="timeline-body">
+                  <b>Action:</b> ${h.actionType} → Status: ${App.getStatusBadge(h.newStatus)}<br>
+                  ${h.remarks ? `<span>${h.remarks}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        resBox.style.display = 'block';
+      } catch (err) {
+        errBox.textContent = err.message || `No RTI request found matching ${reqId}`;
+        errBox.style.display = 'block';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqId = urlParams.get('requestId');
+      if (reqId) {
+        document.getElementById('track-id-input').value = reqId;
+        executeTrack(reqId);
+      }
+    });
+  </script>
+</body>
+</html>

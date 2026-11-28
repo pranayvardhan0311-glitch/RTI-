@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RTI Application Details - Government of India</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div>
+      <a href="javascript:history.back()">← Back</a>
+      <span>Government of India | Central RTI Management System</span>
+    </div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">सूचना का अधिकार आवेदन विवरण</div>
+        <h1 id="header-req-id">RTI Request Dossier</h1>
+        <p>Statutory File &amp; Case Progression Record</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <button onclick="window.print()" class="gov-font-btn" style="background:#0B3B60;border-color:#0B3B60;padding:6px 14px;">
+        🖨️ Print Application / Case Order
+      </button>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="submit-request.html">📝 Submit RTI</a></li>
+      <li><a href="track-request.html">🔍 Track Request</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container" style="max-width:1150px;">
+
+    <!-- TOP ACTION STRIP (FOR OFFICERS / ADMINS / APPLICANTS) -->
+    <div class="gov-card" style="background:#F8FAFC;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <span style="font-size:12px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Application Status</span>
+        <div id="d-status-badge" style="margin-top:2px;">—</div>
+      </div>
+      <div>
+        <span style="font-size:12px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Priority Tier</span>
+        <div id="d-priority-badge" style="margin-top:2px;">—</div>
+      </div>
+      <div>
+        <span style="font-size:12px;color:var(--text-muted);font-weight:700;text-transform:uppercase;">Statutory Deadline</span>
+        <div id="d-deadline-badge" style="margin-top:2px;">—</div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div id="role-action-buttons" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <!-- Injected based on logged-in role -->
+      </div>
+    </div>
+
+    <!-- MAIN DOSSIER GRID -->
+    <div class="gov-hero-grid" style="grid-template-columns: 2fr 1fr;">
+      <div>
+        <!-- REQUEST DETAILS -->
+        <div class="gov-card">
+          <div class="gov-card-header">
+            <div class="gov-card-title">📄 Application Subject &amp; Records Sought</div>
+            <span id="d-category" style="font-size:12px;background:#E2E8F0;padding:2px 8px;border-radius:3px;">General</span>
+          </div>
+
+          <h3 id="d-subject" style="font-size:17px;color:var(--gov-navy);margin-bottom:12px;">—</h3>
+          <div style="font-size:14px;color:#374151;line-height:1.7;background:#F9FAFB;padding:16px;border:1px solid #E5E7EB;border-radius:4px;margin-bottom:16px;white-space:pre-wrap;" id="d-description">
+            —
+          </div>
+
+          <!-- OFFICIAL CPIO REPLY -->
+          <div id="d-reply-container" style="display:none;background:#ECFDF5;border:1px solid #A7F3D0;border-left:4px solid #10B981;border-radius:6px;padding:16px;margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <h4 style="color:#065F46;font-size:15px;display:flex;align-items:center;gap:6px;">
+                <span>📜 Certified CPIO Response &amp; Order</span>
+              </h4>
+              <span style="font-size:11px;background:#10B981;color:#FFF;padding:2px 6px;border-radius:3px;">FINAL DISPOSAL</span>
+            </div>
+            <p id="d-reply-text" style="font-size:13.5px;color:#1F2937;margin-bottom:8px;">—</p>
+            <div id="d-reply-file-link"></div>
+          </div>
+        </div>
+
+        <!-- TIMELINE AUDIT TRAIL -->
+        <div class="gov-card">
+          <div class="gov-card-header">
+            <div class="gov-card-title">⏱️ Official History &amp; Audit Trail</div>
+          </div>
+          <div class="timeline" id="d-timeline">
+            <!-- Timeline elements injected here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SIDEBAR META & ATTACHMENTS -->
+      <div>
+        <!-- CITIZEN APPLICANT META -->
+        <div class="gov-card">
+          <div class="gov-card-header">
+            <div class="gov-card-title" style="font-size:15px;">👤 Applicant Information</div>
+          </div>
+          <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;">
+            <div><b>Name:</b> <span id="d-applicant-name">—</span></div>
+            <div><b>Email:</b> <span id="d-applicant-email">—</span></div>
+            <div><b>Phone:</b> <span id="d-applicant-phone">—</span></div>
+            <div><b>Address:</b> <span id="d-applicant-address">—</span></div>
+            <div><b>Fee Status:</b> <span id="d-fee-status">₹10.00 Paid</span></div>
+          </div>
+        </div>
+
+        <!-- PUBLIC AUTHORITY META -->
+        <div class="gov-card">
+          <div class="gov-card-header">
+            <div class="gov-card-title" style="font-size:15px;">🏢 Public Authority Details</div>
+          </div>
+          <div style="font-size:13px;display:flex;flex-direction:column;gap:8px;">
+            <div><b>Ministry:</b> <span id="d-department-name">—</span></div>
+            <div><b>Assigned CPIO:</b> <span id="d-officer-name">Not yet assigned</span></div>
+            <div><b>Filing Date:</b> <span id="d-filing-date">—</span></div>
+            <div><b>Statutory Deadline:</b> <span id="d-deadline-date">—</span></div>
+            <div id="d-life-liberty-notice" style="display:none;background:#FEE2E2;color:#991B1B;padding:6px;border-radius:3px;font-weight:700;">
+              🚨 48-Hour Urgency Clause Invoked
+            </div>
+          </div>
+        </div>
+
+        <!-- SUPPORTING DOCUMENTS -->
+        <div class="gov-card">
+          <div class="gov-card-header">
+            <div class="gov-card-title" style="font-size:15px;">📎 Supporting Documents</div>
+            <button onclick="App.showModal('modal-upload-doc')" class="gov-font-btn">+ Add</button>
+          </div>
+          <div id="d-docs-list" style="font-size:13px;">
+            Loading attachments...
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: UPDATE STATUS -->
+  <div id="modal-update-status" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Update RTI Request Status</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-update-status')">&times;</button>
+      </div>
+      <form onsubmit="handleStatusUpdate(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="update-status-select">Select New Processing Stage <span class="required">*</span></label>
+            <select id="update-status-select" class="form-control" required>
+              <option value="ASSIGNED">Assigned to Officer</option>
+              <option value="UNDER_REVIEW">Under Review / File Trace</option>
+              <option value="IN_PROGRESS">In Progress (Collecting Info)</option>
+              <option value="REPLY_PREPARED">Reply Prepared (Drafting)</option>
+              <option value="COMPLETED">Completed (Final Disposal)</option>
+              <option value="OVERDUE">Overdue (Flagged for delay)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-status-remarks">Official Remarks / Case Note <span class="required">*</span></label>
+            <textarea id="update-status-remarks" class="form-control" rows="3" placeholder="Enter reason or reference for state change" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-update-status')">Cancel</button>
+          <button type="submit" class="btn-gov-primary">Save Status Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PRIORITY -->
+  <div id="modal-change-priority" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Modify Priority Queue Tier</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-change-priority')">&times;</button>
+      </div>
+      <form onsubmit="handlePriorityUpdate(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="update-priority-select">Select Priority Level <span class="required">*</span></label>
+            <select id="update-priority-select" class="form-control" required>
+              <option value="HIGH">High Priority (Urgent Public Concern / Section 7)</option>
+              <option value="MEDIUM">Medium Priority (Standard queue)</option>
+              <option value="LOW">Low Priority (Routine query)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="update-priority-remarks">Justification / Reason <span class="required">*</span></label>
+            <textarea id="update-priority-remarks" class="form-control" rows="3" placeholder="Justification for re-ranking in Java PriorityQueue" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-change-priority')">Cancel</button>
+          <button type="submit" class="btn-gov-primary">Update Priority</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SUBMIT OFFICIAL REPLY -->
+  <div id="modal-submit-reply" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Issue Official CPIO Reply &amp; Disposal Order</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-submit-reply')">&times;</button>
+      </div>
+      <form onsubmit="handleReplySubmit(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="reply-summary-input">Official Reply Text / Findings <span class="required">*</span></label>
+            <textarea id="reply-summary-input" class="form-control" rows="4" placeholder="Provide certified answer or details of information provided under RTI Act 2005" required></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reply-doc-file">Certified Order Document from Device (Optional)</label>
+            <input type="file" id="reply-doc-file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">
+              Upload certified decision copy, signed order sheet, or disclosure report from your device
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-submit-reply')">Cancel</button>
+          <button type="submit" id="btn-submit-reply" class="btn-gov-primary" style="background:#059669;color:#FFF;">
+            Dispatch Certified Reply &amp; Close RTI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: FILE FIRST APPEAL -->
+  <div id="modal-file-appeal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">File First Appeal under Section 19(1)</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-file-appeal')">&times;</button>
+      </div>
+      <form onsubmit="handleAppealSubmit(event)">
+        <div class="modal-body">
+          <div style="background:#F5F3FF;border:1px solid #DDD6FE;padding:10px;border-radius:4px;font-size:12.5px;color:#5B21B6;margin-bottom:12px;">
+            <b>Statutory Provision:</b> Under Section 19(1) of RTI Act 2005, any person who does not receive a decision within the specified time or is aggrieved by a decision of the CPIO may prefer an appeal to the First Appellate Authority (FAA).
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="appeal-reason-input">Grounds of Appeal / Prayer <span class="required">*</span></label>
+            <textarea id="appeal-reason-input" class="form-control" rows="4" placeholder="Explain why the response is delayed, unsatisfactory, or incomplete" required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-file-appeal')">Cancel</button>
+          <button type="submit" class="btn-gov-primary" style="background:#7C3AED;color:#FFF;">
+            Submit First Appeal to FAA
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: UPLOAD SUPPORTING DOC FROM DEVICE -->
+  <div id="modal-upload-doc" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Upload Supporting Proof / Document from Device</h3>
+        <button class="modal-close" onclick="App.hideModal('modal-upload-doc')">&times;</button>
+      </div>
+      <form onsubmit="handleDocUpload(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="modal-upload-file">Select File from Device <span class="required">*</span></label>
+            <input type="file" id="modal-upload-file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.txt" required onchange="handleModalFileChange(event)">
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+              Supports PDF, PNG, JPG, DOCX documents up to 10MB.
+            </div>
+          </div>
+          <div id="modal-file-info-badge" style="display:none;background:#EFF6FF;border:1px solid #BFDBFE;padding:8px 12px;border-radius:4px;font-size:12.5px;margin-bottom:12px;color:#1E40AF;">
+            <b>Selected:</b> <span id="modal-file-info-name">file.pdf</span> (<span id="modal-file-info-size">0 KB</span>)
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="upload-doc-remarks">Document Remarks / Type</label>
+            <input type="text" id="upload-doc-remarks" class="form-control" placeholder="e.g. Identity Proof, Additional Clarification, Inspection Copy">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="gov-font-btn" onclick="App.hideModal('modal-upload-doc')">Cancel</button>
+          <button type="submit" id="btn-modal-upload" class="btn-gov-primary">Upload &amp; Attach Proof</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let currentRequest = null;
+    let currentUser = null;
+    let reqId = null;
+
+    async function loadRequestDetails() {
+      currentUser = Auth.getUser();
+      if (!currentUser) {
+        currentUser = { id: 'guest', fullName: 'Guest Viewer', role: 'APPLICANT' };
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      reqId = urlParams.get('id');
+      if (!reqId) {
+        alert('No Request ID provided');
+        window.location.href = 'index.html';
+        return;
+      }
+
+      try {
+        const data = await API.getRequestById(reqId);
+        currentRequest = data.request || data;
+        const history = data.history || [];
+        const docs = data.documents || [];
+
+        document.getElementById('header-req-id').textContent = `Dossier: ${currentRequest.requestId}`;
+        document.getElementById('d-status-badge').innerHTML = App.getStatusBadge(currentRequest.status);
+        document.getElementById('d-priority-badge').innerHTML = App.getPriorityBadge(currentRequest.priority, currentRequest.isLifeOrLiberty);
+        document.getElementById('d-deadline-badge').innerHTML = App.getDeadlineBadge(currentRequest.remainingDays, currentRequest.status);
+
+        document.getElementById('d-subject').textContent = currentRequest.subject;
+        document.getElementById('d-description').textContent = currentRequest.description;
+        document.getElementById('d-category').textContent = currentRequest.category || 'General';
+
+        // Meta
+        document.getElementById('d-applicant-name').textContent = currentRequest.applicantName || 'Citizen Applicant';
+        document.getElementById('d-applicant-email').textContent = currentRequest.applicantEmail || '—';
+        document.getElementById('d-applicant-phone').textContent = currentRequest.applicantPhone || '—';
+        document.getElementById('d-applicant-address').textContent = currentRequest.applicantAddress || 'Registered Citizen Address';
+        document.getElementById('d-fee-status').textContent = `₹${currentRequest.feeAmount || 10.0} (${currentRequest.feePaymentRef || 'PAID'})`;
+
+        document.getElementById('d-department-name').textContent = currentRequest.departmentName || 'Central Ministry';
+        document.getElementById('d-officer-name').textContent = currentRequest.assignedOfficerName || 'Under Nodal Allocation';
+        document.getElementById('d-filing-date').textContent = App.formatDateTime(currentRequest.submissionDate);
+        document.getElementById('d-deadline-date').textContent = App.formatDate(currentRequest.deadline);
+
+        if (currentRequest.isLifeOrLiberty) {
+          document.getElementById('d-life-liberty-notice').style.display = 'block';
+        }
+
+        // Official reply
+        const replyContainer = document.getElementById('d-reply-container');
+        if (currentRequest.officialReplySummary || currentRequest.status === 'COMPLETED') {
+          replyContainer.style.display = 'block';
+          document.getElementById('d-reply-text').textContent = currentRequest.officialReplySummary || 'Information dispatched as per records.';
+          const repDoc = docs.find(d => d.documentType === 'OFFICIAL_REPLY');
+          if (repDoc) {
+            document.getElementById('d-reply-file-link').innerHTML = `
+              📎 <a href="${repDoc.fileUrl}" target="_blank" style="color:#065F46;font-weight:700;">Download Certified Order: ${repDoc.fileName}</a>
+            `;
+          }
+        }
+
+        // Supporting Documents
+        const docsList = document.getElementById('d-docs-list');
+        if (docs.length === 0) {
+          docsList.innerHTML = '<span style="color:var(--text-muted);">No documents attached.</span>';
+        } else {
+          docsList.innerHTML = docs.map(d => {
+            const sizeStr = d.fileSizeBytes ? (d.fileSizeBytes > 1024 * 1024 ? `${(d.fileSizeBytes / (1024*1024)).toFixed(1)} MB` : `${Math.round(d.fileSizeBytes / 1024)} KB`) : '';
+            return `
+              <div style="padding:8px 0;border-bottom:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <div style="overflow:hidden;">
+                  <div style="font-weight:700;color:#0B3B60;word-break:break-all;">📎 ${d.fileName}</div>
+                  <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">
+                    ${d.documentType || 'PROOF'} ${sizeStr ? '• ' + sizeStr : ''} • ${App.formatDate(d.createdAt)}
+                    ${d.remarks ? `<br><i>"${d.remarks}"</i>` : ''}
+                  </div>
+                </div>
+                <a href="${d.fileUrl}" target="_blank" download="${d.fileName}" class="gov-font-btn" style="text-decoration:none;white-space:nowrap;background:#0B3B60;border-color:#0B3B60;padding:4px 10px;">
+                  View / Download
+                </a>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Timeline
+        const timeline = document.getElementById('d-timeline');
+        if (history.length === 0) {
+          timeline.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">No history records logged yet.</div>';
+        } else {
+          timeline.innerHTML = history.map(h => `
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">
+                <div class="timeline-header">
+                  <span class="timeline-actor">${h.actorName} (${h.actorRole})</span>
+                  <span class="timeline-time">${App.formatDateTime(h.createdAt)}</span>
+                </div>
+                <div class="timeline-body">
+                  <b>Action:</b> ${h.actionType} → Status: ${App.getStatusBadge(h.newStatus)}<br>
+                  ${h.remarks ? `<span>${h.remarks}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Render Action Buttons
+        renderRoleActions();
+      } catch (err) {
+        console.error('Error loading request details:', err);
+      }
+    }
+
+    function renderRoleActions() {
+      const container = document.getElementById('role-action-buttons');
+      container.innerHTML = '';
+
+      if (currentUser.role === 'OFFICER' || currentUser.role === 'ADMIN') {
+        container.innerHTML += `
+          <button onclick="App.showModal('modal-update-status')" class="gov-font-btn" style="background:#0B3B60;border-color:#0B3B60;padding:6px 12px;">
+            📝 Update Status
+          </button>
+          <button onclick="App.showModal('modal-change-priority')" class="gov-font-btn" style="background:#D97706;border-color:#D97706;padding:6px 12px;">
+            ⚡ Adjust Priority
+          </button>
+          <button onclick="App.showModal('modal-submit-reply')" class="gov-font-btn" style="background:#059669;border-color:#059669;padding:6px 12px;">
+            📜 Submit Official Reply
+          </button>
+        `;
+      }
+
+      if (currentUser.role === 'APPLICANT' || currentUser.role === 'ADMIN') {
+        if (currentRequest.status !== 'COMPLETED' && (currentRequest.isOverdue || currentRequest.remainingDays < 0 || currentRequest.status === 'OVERDUE')) {
+          container.innerHTML += `
+            <button onclick="App.showModal('modal-file-appeal')" class="gov-font-btn" style="background:#7C3AED;border-color:#7C3AED;padding:6px 12px;">
+              ⚡ File First Appeal (FAA)
+            </button>
+          `;
+        }
+      }
+    }
+
+    async function handleStatusUpdate(e) {
+      e.preventDefault();
+      const status = document.getElementById('update-status-select').value;
+      const remarks = document.getElementById('update-status-remarks').value.trim();
+      try {
+        await API.updateStatus(currentRequest.id, status, remarks, currentUser.id);
+        App.hideModal('modal-update-status');
+        loadRequestDetails();
+      } catch (err) {
+        alert(err.message || 'Status update failed.');
+      }
+    }
+
+    async function handlePriorityUpdate(e) {
+      e.preventDefault();
+      const priority = document.getElementById('update-priority-select').value;
+      const remarks = document.getElementById('update-priority-remarks').value.trim();
+      try {
+        await API.updatePriority(currentRequest.id, priority, remarks, currentUser.id);
+        App.hideModal('modal-change-priority');
+        loadRequestDetails();
+      } catch (err) {
+        alert(err.message || 'Priority update failed.');
+      }
+    }
+
+    let modalSelectedFile = null;
+
+    function handleModalFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 10 * 1024 * 1024) {
+        alert('File size exceeds 10MB statutory limit. Please choose a smaller file.');
+        e.target.value = '';
+        return;
+      }
+
+      modalSelectedFile = file;
+      document.getElementById('modal-file-info-name').textContent = file.name;
+      const sizeStr = file.size > 1024 * 1024 ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : `${(file.size / 1024).toFixed(1)} KB`;
+      document.getElementById('modal-file-info-size').textContent = sizeStr;
+      document.getElementById('modal-file-info-badge').style.display = 'block';
+    }
+
+    async function handleReplySubmit(e) {
+      e.preventDefault();
+      const replySummary = document.getElementById('reply-summary-input').value.trim();
+      const replyFileInput = document.getElementById('reply-doc-file');
+      const submitBtn = document.getElementById('btn-submit-reply');
+
+      let documentUrl = null;
+      let docFileName = null;
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '⏳ Uploading Certified Order...';
+      }
+
+      try {
+        if (replyFileInput && replyFileInput.files && replyFileInput.files[0]) {
+          const uploadRes = await API.uploadFile(replyFileInput.files[0]);
+          documentUrl = uploadRes.url;
+          docFileName = uploadRes.fileName;
+        }
+
+        await API.submitReply(currentRequest.id, replySummary, documentUrl, currentUser.id);
+        App.hideModal('modal-submit-reply');
+        alert('Official CPIO reply and certified order registered successfully.');
+        loadRequestDetails();
+      } catch (err) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Dispatch Certified Reply & Close RTI';
+        }
+        alert(err.message || 'Official reply submission failed.');
+      }
+    }
+
+    async function handleAppealSubmit(e) {
+      e.preventDefault();
+      const reason = document.getElementById('appeal-reason-input').value.trim();
+      try {
+        await API.fileAppeal(currentRequest.id, currentUser.id, currentUser.fullName, reason);
+        App.hideModal('modal-file-appeal');
+        alert('First Appeal formally lodged with the First Appellate Authority (FAA).');
+        loadRequestDetails();
+      } catch (err) {
+        alert(err.message || 'Appeal filing failed.');
+      }
+    }
+
+    async function handleDocUpload(e) {
+      e.preventDefault();
+      if (!modalSelectedFile) {
+        alert('Please choose a file from your device first.');
+        return;
+      }
+
+      const remarks = document.getElementById('upload-doc-remarks').value.trim();
+      const btn = document.getElementById('btn-modal-upload');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Uploading Proof...';
+      }
+
+      try {
+        // 1. Upload the physical file to /api/upload
+        const uploadRes = await API.uploadFile(modalSelectedFile);
+
+        // 2. Attach record to this RTI
+        await API.uploadDocument({
+          requestId: currentRequest.id,
+          uploadedBy: currentUser.id,
+          fileName: uploadRes.fileName,
+          fileUrl: uploadRes.url,
+          fileType: uploadRes.fileType,
+          fileSizeBytes: uploadRes.fileSizeBytes,
+          documentType: 'SUPPORTING_DOC',
+          remarks: remarks || 'Citizen supporting proof from device'
+        });
+
+        App.hideModal('modal-upload-doc');
+        modalSelectedFile = null;
+        document.getElementById('modal-upload-file').value = '';
+        document.getElementById('modal-file-info-badge').style.display = 'none';
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Upload & Attach Proof';
+        }
+        alert('Supporting proof uploaded from device and attached to dossier.');
+        loadRequestDetails();
+      } catch (err) {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Upload & Attach Proof';
+        }
+        alert(err.message || 'Document upload failed.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRequestDetails);
+  </script>
+</body>
+</html>
