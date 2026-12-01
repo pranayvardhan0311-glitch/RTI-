@@ -491,13 +491,32 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await parseBody(req);
       const db = loadDb();
-      const user = db.users.find(u => u.email.toLowerCase() === (body.email || '').trim().toLowerCase());
+      const loginId = (body.email || '').trim().toLowerCase();
+      const rawPassword = typeof body.password === 'string' ? body.password : '';
+      const trimmedPassword = rawPassword.trim();
+
+      if (!loginId || !rawPassword) {
+        return sendJson(res, 400, { message: 'Please enter both Email ID / Employee ID and Password.' });
+      }
+
+      const user = db.users.find(
+        u =>
+          (u.email && u.email.trim().toLowerCase() === loginId) ||
+          (u.employeeId && u.employeeId.trim().toLowerCase() === loginId)
+      );
+
       if (!user) {
-        return sendJson(res, 401, { message: 'Invalid email or password' });
+        return sendJson(res, 401, {
+          message: `No registered account found for "${body.email.trim()}". Please check spelling or register as a new user.`
+        });
       }
-      if (user.password !== body.password) {
-        return sendJson(res, 401, { message: 'Invalid email or password' });
+
+      if (user.password !== rawPassword && user.password !== trimmedPassword) {
+        return sendJson(res, 401, {
+          message: 'Incorrect password for this account. Please verify your password (use Show/Hide or Forgot Password).'
+        });
       }
+
       return sendJson(res, 200, {
         id: user.id,
         email: user.email,
@@ -512,6 +531,41 @@ const server = http.createServer(async (req, res) => {
         employeeId: user.employeeId || null,
         token: `gov_rti_jwt_${crypto.randomUUID()}`
       });
+    } catch (err) {
+      return sendJson(res, 400, { message: err.message });
+    }
+  }
+
+  if (pathname === '/api/auth/reset-password' && method === 'POST') {
+    try {
+      const body = await parseBody(req);
+      const db = loadDb();
+      const loginId = (body.email || '').trim().toLowerCase();
+      const phone = (body.phone || '').replace(/\s+/g, '');
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
+
+      if (!loginId || !phone || newPassword.length < 6) {
+        return sendJson(res, 400, { message: 'Email, registered mobile number, and a new password (min 6 chars) are required.' });
+      }
+
+      const user = db.users.find(u => u.email && u.email.trim().toLowerCase() === loginId);
+      if (!user) {
+        return sendJson(res, 404, { message: 'No account found with this Email ID.' });
+      }
+      if (user.role === 'ADMIN') {
+        return sendJson(res, 403, { message: 'Admin password reset is restricted for security.' });
+      }
+
+      const storedPhone = (user.phone || '').replace(/\s+/g, '');
+      const last10Stored = storedPhone.slice(-10);
+      const last10Input = phone.slice(-10);
+      if (!last10Stored || last10Stored !== last10Input) {
+        return sendJson(res, 401, { message: 'Registered mobile number does not match our records.' });
+      }
+
+      user.password = newPassword;
+      saveDb(db);
+      return sendJson(res, 200, { message: 'Password updated successfully! You can now sign in with your new password.' });
     } catch (err) {
       return sendJson(res, 400, { message: err.message });
     }

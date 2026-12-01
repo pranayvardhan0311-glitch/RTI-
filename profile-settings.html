@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile &amp; Settings - RTI Online</title>
+  <link rel="stylesheet" href="css/gov-style.css">
+  <link rel="icon" href="assets/emblem.svg" type="image/svg+xml">
+</head>
+<body>
+  <div class="gov-tricolor-strip"></div>
+  <div class="gov-top-bar">
+    <div><span>Government of India | भारत सरकार - User Profile &amp; Settings</span></div>
+    <div class="gov-access-controls">
+      <button class="gov-font-btn" onclick="App.changeFontSize(-1)">A-</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(0)">A</button>
+      <button class="gov-font-btn" onclick="App.changeFontSize(1)">A+</button>
+      <button class="gov-font-btn" onclick="App.toggleContrast()">Contrast</button>
+    </div>
+  </div>
+
+  <header class="gov-header">
+    <div class="gov-identity">
+      <img src="assets/emblem.svg" alt="Emblem" class="gov-emblem-img">
+      <div class="gov-title-block">
+        <div class="hindi-title">उपयोगकर्ता प्रोफ़ाइल एवं सेटिंग्स</div>
+        <h1>Profile &amp; Account Settings</h1>
+        <p>Manage your official contact records and credentials</p>
+      </div>
+    </div>
+    <div class="gov-header-badges">
+      <button onclick="Auth.logout()" class="btn-gov-secondary" style="color:#DC2626;border-color:#DC2626;">
+        🚪 Logout
+      </button>
+    </div>
+  </header>
+
+  <nav class="gov-navbar">
+    <ul class="gov-nav-links">
+      <li><a href="index.html">🏛️ Home</a></li>
+      <li><a href="applicant-dashboard.html">👤 Citizen Dashboard</a></li>
+      <li><a href="officer-dashboard.html">⚖️ CPIO Officer Desk</a></li>
+      <li><a href="admin-dashboard.html">🛡️ Admin Portal</a></li>
+      <li><a href="profile-settings.html" class="active">⚙️ Profile</a></li>
+    </ul>
+    <div class="gov-nav-auth" id="user-nav-container"></div>
+  </nav>
+
+  <main class="gov-container" style="max-width:850px;">
+
+    <div class="gov-card">
+      <div class="gov-card-header">
+        <div class="gov-card-title">👤 Official User Profile</div>
+        <span id="prof-role-badge" class="user-role-tag">ROLE</span>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="prof-name" class="form-control" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email ID</label>
+          <input type="email" id="prof-email" class="form-control" readonly>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Registered Phone</label>
+          <input type="text" id="prof-phone" class="form-control" readonly>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category Status</label>
+          <input type="text" id="prof-category" class="form-control" readonly>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Communication Address</label>
+        <textarea id="prof-address" class="form-control" rows="2" readonly></textarea>
+      </div>
+    </div>
+
+    <!-- SWITCH ACCOUNT QUICK DEMO -->
+    <div class="gov-card" style="border-top:4px solid var(--gov-saffron);">
+      <div class="gov-card-header">
+        <div class="gov-card-title">⚡ Switch Active Role (Demo Testing)</div>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px;">
+        Instantly switch between roles to test the system from different perspectives:
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button onclick="switchRole('applicant@citizen.in', 'Applicant@123', 'applicant-dashboard.html')" class="btn-gov-primary" style="font-size:13px;">
+          👤 Citizen Applicant
+        </button>
+        <button onclick="switchRole('cpio.railways@gov.in', 'Officer@123', 'officer-dashboard.html')" class="btn-gov-primary" style="background:#0B3B60;color:#FFF;font-size:13px;">
+          ⚖️ CPIO Officer (Railways)
+        </button>
+        <button onclick="switchRole('admin@gov.in', 'pranayrti@799', 'admin-dashboard.html')" class="btn-gov-primary" style="background:#7C3AED;color:#FFF;font-size:13px;">
+          🛡️ Central Nodal Administrator
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    function loadProfile() {
+      const user = Auth.getUser();
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('prof-name').value = user.fullName || '—';
+      document.getElementById('prof-email').value = user.email || '—';
+      document.getElementById('prof-phone').value = user.phone || '—';
+      document.getElementById('prof-address').value = user.address || '—';
+      document.getElementById('prof-role-badge').textContent = user.role || 'USER';
+
+      if (user.role === 'APPLICANT') {
+        document.getElementById('prof-category').value = user.isBpl ? `Below Poverty Line (BPL Card: ${user.bplCardNo || 'Verified'})` : 'General Citizen';
+      } else if (user.role === 'OFFICER') {
+        document.getElementById('prof-category').value = `Public Information Officer (${user.designation || 'CPIO'})`;
+      } else {
+        document.getElementById('prof-category').value = 'National Nodal Authority';
+      }
+    }
+
+    async function switchRole(email, password, redirectUrl) {
+      try {
+        const user = await API.login(email, password);
+        Auth.setUser(user, user.token);
+        window.location.href = redirectUrl;
+      } catch (err) {
+        alert(err.message || 'Error switching account.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>
